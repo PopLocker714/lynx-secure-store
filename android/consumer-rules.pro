@@ -1,0 +1,2 @@
+-keep class dev.lynxlab.securestore.LynxSecureStoreModule { *; }
+-keep class dev.lynxlab.securestore.LynxLibraryProviderImpl { *; }

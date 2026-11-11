@@ -1,0 +1,115 @@
+> **English** · [Русский](./README.ru.md)
+
+# @lynx-lab/secure-store
+
+**Unreleased implementation draft. Not built or tested on any platform. Do not ship it yet.**
+The package is private until native builds, automated tests and device checks are completed.
+
+Small asynchronous token storage for ReactLynx/Sparkling: iOS Keychain and
+Android Keystore-backed AES-256-GCM. No React Native, Expo or third-party
+JavaScript runtime is required.
+
+## API
+
+```ts
+import { getItemAsync, setItemAsync, deleteItemAsync, SecureStoreError } from '@lynx-lab/secure-store'
+
+await setItemAsync('refresh_token', token)
+const saved = await getItemAsync('refresh_token') // string | null
+await deleteItemAsync('refresh_token')
+```
+
+Call from the **background thread** (for example a ReactLynx effect or event
+handler), never from main-thread code or module scope. Imports perform no native
+work. A missing native module rejects; writes never silently succeed.
+
+Keys: 1–256 ASCII letters, digits, `.`, `_`, `-`. Values: well-formed strings,
+including empty strings, up to **16 KiB in UTF-8** (`MAX_VALUE_BYTES`). Serialize
+objects yourself. This is a token store, not a file/database API.
+
+All three functions return promises. `getItemAsync` returns `null` only for an
+absent record. Mutations resolve to `undefined` after a native acknowledgement;
+deleting an absent record succeeds. Native operations are serialized within one
+app process, including across multiple Lynx views. Multi-process access is unsupported.
+
+## Errors
+
+`SecureStoreError.code` is one of:
+
+- `invalid_argument`: invalid key/value or value exceeds 16 KiB.
+- `unavailable`: missing module, wrong JS thread or unavailable native store.
+- `locked`: the OS currently denies access while locked; retry after unlocking.
+- `key_unavailable`: encryption key missing or invalidated; no automatic reset.
+- `corrupt_data`: authentication/decoding of a stored record failed.
+- `storage_error`: another native/bridge failure.
+- `protocol_error`: an invalid native response.
+
+Do not treat every failure as logout or a missing token. Errors expose no key,
+value, raw native exception or cause; the library does not log credentials.
+Deleting a damaged Android record explicitly also removes its per-record key,
+allowing a subsequent write. A delete failure must be handled before retrying login.
+
+## Storage policy
+
+**Android (API 23+).** One non-exportable Keystore AES key per record; fresh GCM
+nonce per write; authenticated additional data binds the ciphertext to the key
+name and format namespace. Ciphertext files use hashed names under
+`Context.noBackupFilesDir`. Temporary ciphertext is synced and renamed over the
+old record in the same directory. Failed reads never erase data. No
+`EncryptedSharedPreferences` dependency or host backup-manifest replacement.
+Key names are not secrets: hashing filenames is not protection against guessing.
+
+**iOS (12+).** Generic-password items in a service dedicated to this package and
+bundle ID, with synchronization disabled and
+`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`. Reads become available after
+the first unlock following reboot, including while locked afterwards. Items do
+not migrate to another device; this is **not** a claim that all backup copies are
+impossible. Updates use `SecItemUpdate`, without delete-before-write.
+
+iOS Keychain records can survive reinstall; this draft does not automatically
+clear them on first launch. Android app removal clears its app data. Define your
+app's reinstall/sign-out policy explicitly. `deleteItemAsync` removes the local
+credential only: server-side session revocation remains the app's responsibility.
+
+No biometric gate, shared access groups, configurable accessibility, synchronous
+API, global clear, web fallback or import of another library's encrypted format.
+This protects data at rest, not against hostile JS executing inside the app,
+a compromised app process or a fully compromised device. Plaintext necessarily
+exists in JS/native memory; Java/JS string zeroization is not guaranteed. Hardware
+backing is device-dependent and not guaranteed by this package.
+
+## Native integration (not verified for this package)
+
+`lynx.lib.json` follows the existing `@lynx-lab` packages. The host supplies the
+Lynx Gradle/autolink plugins; the library uses kapt and Java 11. Android references
+Lynx 4.0.1 as `compileOnly`; the host supplies the actual SDK. iOS uses an
+Objective-C autolink marker and an unpinned `Lynx` pod dependency, like our other
+packages. No permission or Face ID description is needed for this non-biometric API.
+
+Manual registration if autolink is unavailable:
+
+```kotlin
+LynxEnv.inst().registerModule("LynxSecureStoreModule", LynxSecureStoreModule::class.java)
+```
+
+```objc
+[config registerModule:LynxSecureStoreModule.class];
+```
+
+This draft has no published tarball, built `dist`, remote repository or release
+automation. The podspec remote is a future release location, not an existing
+dependency to download. For future local testing use a built tarball and the
+existing lab probe; native compatibility remains unverified.
+
+## Deferred verification
+
+Per the task constraints, no tests, TypeScript compilation, native builds or
+device runs were performed. Before release: validate the JS/native contract,
+Unicode and limits, linking/R8, write/read/overwrite/delete, locked-device errors,
+restart/reinstall/backup policies, disk-write failure, ciphertext tampering, lost
+Keystore key, concurrent calls and callbacks after a Lynx view is destroyed.
+
+## License
+
+MIT. This is an independent implementation using platform APIs; Expo SecureStore,
+react-native-keychain and published Lynx packages were research references.

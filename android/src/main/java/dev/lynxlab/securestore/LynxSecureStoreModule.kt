@@ -1,0 +1,62 @@
+package dev.lynxlab.securestore
+
+import android.content.Context
+import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.security.keystore.UserNotAuthenticatedException
+import com.lynx.jsbridge.LynxMethod
+import com.lynx.jsbridge.LynxModule
+import com.lynx.jsbridge.LynxNativeModule
+import com.lynx.react.bridge.Callback
+import java.nio.charset.CharacterCodingException
+import java.security.UnrecoverableKeyException
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import javax.crypto.AEADBadTagException
+import org.json.JSONObject
+
+@LynxNativeModule(name = "LynxSecureStoreModule")
+class LynxSecureStoreModule(context: Context) : LynxModule(context) {
+  private val store = SecureStore(context.applicationContext)
+
+  companion object {
+    // Shared across Lynx views: writes and deletes cannot overtake one another.
+    // Idle threads expire; no Activity, view or module is retained by the worker.
+    private val worker = ThreadPoolExecutor(1, 1, 30L, TimeUnit.SECONDS,
+      LinkedBlockingQueue<Runnable>()).apply { allowCoreThreadTimeOut(true) }
+  }
+
+  @LynxMethod
+  fun getItem(key: String, callback: Callback) = submit(callback) { store.get(key) }
+
+  @LynxMethod
+  fun setItem(key: String, value: String, callback: Callback) = submit(callback) {
+    store.set(key, value)
+    null
+  }
+
+  @LynxMethod
+  fun deleteItem(key: String, callback: Callback) = submit(callback) {
+    store.delete(key)
+    null
+  }
+
+  private fun submit(callback: Callback, operation: () -> String?) {
+    worker.execute {
+      val response = try {
+        JSONObject().put("status", "ok").put("value", operation() ?: JSONObject.NULL)
+      } catch (error: Exception) {
+        val code = when (error) {
+          is StoreFailure -> error.code
+          is UserNotAuthenticatedException -> "locked"
+          is KeyPermanentlyInvalidatedException, is UnrecoverableKeyException -> "key_unavailable"
+          is AEADBadTagException, is CharacterCodingException -> "corrupt_data"
+          else -> "storage_error"
+        }
+        JSONObject().put("status", "error").put("code", code)
+      }
+      // Callback delivery is outside the operation catch: never invoke it twice.
+      callback.invoke(response.toString())
+    }
+  }
+}
