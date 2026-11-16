@@ -2,8 +2,8 @@
 
 # @lynx-lab/secure-store
 
-**Unreleased. Android verified on a physical Pixel 9 (Android 17), 2026-11-16. iOS remains unverified.**
-The package stays private pending iOS and the remaining lifecycle/recovery checks.
+**Unreleased. Verified on physical Pixel 9 (Android 17) and iPhone 11 (iOS 18.4.1), 2026-11-16.**
+The package stays private pending the remaining lifecycle/recovery checks.
 
 Small asynchronous token storage for ReactLynx/Sparkling: iOS Keychain and
 Android Keystore-backed AES-256-GCM. No React Native, Expo or third-party
@@ -78,7 +78,7 @@ a compromised app process or a fully compromised device. Plaintext necessarily
 exists in JS/native memory; Java/JS string zeroization is not guaranteed. Hardware
 backing is device-dependent and not guaranteed by this package.
 
-## Native integration (not verified for this package)
+## Native integration
 
 `lynx.lib.json` follows the existing `@lynx-lab` packages. The host supplies the
 Lynx Gradle/autolink plugins; the library uses kapt and Java 11. Android references
@@ -113,7 +113,13 @@ Covered Unicode/NUL, size/key limits, write/read/overwrite/delete, concurrency,
 encrypted storage, tampering, missing Keystore keys, failed writes, autolinking,
 R8 and persistence across a process restart and an in-place debug→release update.
 
-Still unverified: iOS build/device behavior, locked-device behavior,
+iOS: Debug and Release device builds each passed 10 JS/native scenarios, including
+Unicode/NUL, limits and concurrency. Persistence survived a process restart and
+an in-place Debug→Release update. Autolinking worked
+with Lynx 3.9.0 / Sparkling 2.1.0-rc.36. The probe was built with Xcode 27.2 and
+`IPHONEOS_DEPLOYMENT_TARGET=15.6`; this does not verify the declared iOS 12 floor.
+
+Still unverified: locked-device behavior,
 reinstall/backup/restore, and callbacks after destruction of a Lynx view.
 The old probe host emits a 16 KiB native-library alignment warning in debug;
 this run does not certify its entire dependency stack for production.
