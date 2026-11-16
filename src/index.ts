@@ -17,8 +17,10 @@ export async function setItemAsync(key: string, value: string): Promise<void> {
   validateKey(key)
   validateValue(value)
   const native = getNativeStore()
+  // Android's Lynx/JNI string bridge truncates raw NUL. JSON escapes control
+  // characters before crossing the bridge; native code stores the decoded value.
   const result = await callNative((callback) =>
-    native.setItem(key, value, callback)
+    native.setItem(key, JSON.stringify({ value }), callback)
   )
   if (result !== null) throw new SecureStoreError('protocol_error')
 }

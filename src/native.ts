@@ -3,7 +3,7 @@ import { isErrorCode, SecureStoreError } from './errors.js'
 type Callback = (response: unknown) => void
 interface NativeStore {
   getItem(key: string, callback: Callback): void
-  setItem(key: string, value: string, callback: Callback): void
+  setItem(key: string, valueJson: string, callback: Callback): void
   deleteItem(key: string, callback: Callback): void
 }
 
@@ -57,8 +57,16 @@ function parseResponse(raw: unknown): string | null {
     response.status === 'ok' &&
     'value' in response &&
     (response.value === null || typeof response.value === 'string')
-  )
-    return response.value
+  ) {
+    if (response.value === null) return null
+    // Some Lynx runtimes truncate JSON strings at decoded NUL. Native responses
+    // carry a percent-encoded value so JSON.parse only handles safe ASCII here.
+    try {
+      return decodeURIComponent(response.value)
+    } catch {
+      throw new SecureStoreError('protocol_error')
+    }
+  }
   throw new SecureStoreError('protocol_error')
 }
 

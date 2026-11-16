@@ -2,8 +2,8 @@
 
 # @lynx-lab/secure-store
 
-**Unreleased implementation draft. Not built or tested on any platform. Do not ship it yet.**
-The package is private until native builds, automated tests and device checks are completed.
+**Unreleased. Android verified on a physical Pixel 9 (Android 17), 2026-11-16. iOS remains unverified.**
+The package stays private pending iOS and the remaining lifecycle/recovery checks.
 
 Small asynchronous token storage for ReactLynx/Sparkling: iOS Keychain and
 Android Keystore-backed AES-256-GCM. No React Native, Expo or third-party
@@ -96,18 +96,27 @@ LynxEnv.inst().registerModule("LynxSecureStoreModule", LynxSecureStoreModule::cl
 [config registerModule:LynxSecureStoreModule.class];
 ```
 
-This draft has no published tarball, built `dist`, remote repository or release
-automation. The podspec remote is a future release location, not an existing
-dependency to download. For future local testing use a built tarball and the
-existing lab probe; native compatibility remains unverified.
+There is no published package, remote repository or release automation. The
+podspec remote is a future release location. Local built tarballs are used by
+the lab probe; JS and native parts must come from the same build.
 
-## Deferred verification
+The internal bridge sends writes in a JSON `{ value }` envelope and returns
+percent-encoded values inside its JSON responses. This preserves NUL across
+Lynx/JNI and the probe runtime's JSON parser. Stored values and the public API
+remain plain strings; the 16 KiB limit applies before transport encoding.
 
-Per the task constraints, no tests, TypeScript compilation, native builds or
-device runs were performed. Before release: validate the JS/native contract,
-Unicode and limits, linking/R8, write/read/overwrite/delete, locked-device errors,
-restart/reinstall/backup policies, disk-write failure, ciphertext tampering, lost
-Keystore key, concurrent calls and callbacks after a Lynx view is destroyed.
+## Verification
+
+Passed: TypeScript, Biome, 3 Bun regression tests, Android debug/release builds,
+7 instrumented tests on Pixel 9, and 10 JS/native scenarios in both builds.
+Covered Unicode/NUL, size/key limits, write/read/overwrite/delete, concurrency,
+encrypted storage, tampering, missing Keystore keys, failed writes, autolinking,
+R8 and persistence across a process restart and an in-place debug→release update.
+
+Still unverified: iOS build/device behavior, locked-device behavior,
+reinstall/backup/restore, and callbacks after destruction of a Lynx view.
+The old probe host emits a 16 KiB native-library alignment warning in debug;
+this run does not certify its entire dependency stack for production.
 
 ## License
 

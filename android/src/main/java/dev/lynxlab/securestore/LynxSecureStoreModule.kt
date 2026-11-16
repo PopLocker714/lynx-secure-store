@@ -1,6 +1,7 @@
 package dev.lynxlab.securestore
 
 import android.content.Context
+import android.net.Uri
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.UserNotAuthenticatedException
 import com.lynx.jsbridge.LynxMethod
@@ -14,6 +15,7 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import javax.crypto.AEADBadTagException
 import org.json.JSONObject
+import org.json.JSONException
 
 @LynxNativeModule(name = "LynxSecureStoreModule")
 class LynxSecureStoreModule(context: Context) : LynxModule(context) {
@@ -30,7 +32,12 @@ class LynxSecureStoreModule(context: Context) : LynxModule(context) {
   fun getItem(key: String, callback: Callback) = submit(callback) { store.get(key) }
 
   @LynxMethod
-  fun setItem(key: String, value: String, callback: Callback) = submit(callback) {
+  fun setItem(key: String, valueJson: String, callback: Callback) = submit(callback) {
+    val value = try {
+      JSONObject(valueJson).opt("value") as? String ?: throw StoreFailure("invalid_argument")
+    } catch (_: JSONException) {
+      throw StoreFailure("invalid_argument")
+    }
     store.set(key, value)
     null
   }
@@ -44,7 +51,7 @@ class LynxSecureStoreModule(context: Context) : LynxModule(context) {
   private fun submit(callback: Callback, operation: () -> String?) {
     worker.execute {
       val response = try {
-        JSONObject().put("status", "ok").put("value", operation() ?: JSONObject.NULL)
+        JSONObject().put("status", "ok").put("value", operation()?.let { Uri.encode(it) } ?: JSONObject.NULL)
       } catch (error: Exception) {
         val code = when (error) {
           is StoreFailure -> error.code

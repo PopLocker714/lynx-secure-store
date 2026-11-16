@@ -45,9 +45,9 @@ internal class SecureStore(private val context: Context) {
     if (error.errno == OsConstants.ENOENT) null else throw error
   }
 
-  private fun unlink(file: File) {
+  private fun removeFile(file: File) {
     try {
-      Os.unlink(file.absolutePath)
+      Os.remove(file.absolutePath)
     } catch (error: ErrnoException) {
       if (error.errno != OsConstants.ENOENT) throw error
     }
@@ -125,7 +125,7 @@ internal class SecureStore(private val context: Context) {
         // on failure. The previous record survives failed writes before rename.
         Os.rename(temporary.absolutePath, file.absolutePath)
       } finally {
-        unlink(temporary)
+        removeFile(temporary)
       }
     } finally {
       plain.fill(0)
@@ -136,7 +136,7 @@ internal class SecureStore(private val context: Context) {
     val id = digest(key)
     val dir = directory()
     for (file in listOf(File(dir, id), File(dir, "$id.tmp"))) {
-      unlink(file)
+      removeFile(file)
     }
     // Explicit deletion also lets the caller recover from an invalidated key.
     keyStore().deleteEntry(PREFIX + id)

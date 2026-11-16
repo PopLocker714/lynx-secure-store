@@ -11,9 +11,15 @@ static dispatch_queue_t StoreQueue(void) {
 }
 
 static NSString *Response(NSString *code, NSString *value) {
+  // Escape response values before JSON serialization: the supported Lynx JS
+  // runtime can truncate a JSON-decoded string containing NUL.
+  NSString *encodedValue = [value stringByAddingPercentEncodingWithAllowedCharacters:
+    [NSCharacterSet characterSetWithCharactersInString:
+      @"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()"]];
+  if (value && !encodedValue) code = @"storage_error";
   NSDictionary *payload = code
     ? @{ @"status": @"error", @"code": code }
-    : @{ @"status": @"ok", @"value": value ?: NSNull.null };
+    : @{ @"status": @"ok", @"value": encodedValue ?: NSNull.null };
   NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
   return data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]
     : @"{\"status\":\"error\",\"code\":\"storage_error\"}";
@@ -75,9 +81,15 @@ static NSMutableDictionary *Query(NSString *key) {
   });
 }
 
-- (void)setItem:(NSString *)key value:(NSString *)value callback:(LynxCallbackBlock)callback {
+- (void)setItem:(NSString *)key value:(NSString *)valueJson callback:(LynxCallbackBlock)callback {
   dispatch_async(StoreQueue(), ^{
-    if (!ValidKey(key) || ![value isKindOfClass:NSString.class]) {
+    if (!ValidKey(key) || ![valueJson isKindOfClass:NSString.class]) {
+      callback(Response(@"invalid_argument", nil)); return;
+    }
+    NSData *jsonData = [valueJson dataUsingEncoding:NSUTF8StringEncoding];
+    id payload = jsonData ? [NSJSONSerialization JSONObjectWithData:jsonData options:0 error:nil] : nil;
+    id value = [payload isKindOfClass:NSDictionary.class] ? payload[@"value"] : nil;
+    if (![value isKindOfClass:NSString.class]) {
       callback(Response(@"invalid_argument", nil)); return;
     }
     NSData *data = [value dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:NO];
