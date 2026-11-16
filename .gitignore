@@ -3,3 +3,6 @@ dist/
 android/build/
 .gradle/
 .DS_Store
+
+artifacts/
+.tools/

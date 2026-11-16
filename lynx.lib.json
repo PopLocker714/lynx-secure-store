@@ -1,9 +1,9 @@
 {
-  "platforms": {
-    "android": {
-      "packageName": "dev.lynxlab.securestore",
-      "sourceDir": "android"
-    },
-    "ios": { "sourceDir": "ios", "podspecPath": "ios/LynxSecureStore.podspec" }
-  }
+    "platforms": {
+        "android": {
+            "packageName": "dev.lynxlab.securestore",
+            "sourceDir": "android"
+        },
+        "ios": { "sourceDir": "ios", "podspecPath": "ios/LynxSecureStore.podspec" }
+    }
 }

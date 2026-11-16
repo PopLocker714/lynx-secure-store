@@ -7,7 +7,6 @@
 #endif
 
 NS_ASSUME_NONNULL_BEGIN
-@LynxNativeModule("LynxSecureStoreModule")
-@interface LynxSecureStoreModule : NSObject <LynxModule>
+@LynxNativeModule("LynxSecureStoreModule") @interface LynxSecureStoreModule : NSObject<LynxModule>
 @end
 NS_ASSUME_NONNULL_END
