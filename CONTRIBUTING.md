@@ -129,11 +129,34 @@ CONSUMER_ROOT=/fixture CONSUMER_TARBALL=/archive.tgz ANDROID_SERIAL=<owned-devic
     bun run check:android:device
 ```
 
-It requires the installed tarball to match, a named device and seven fresh XML results.
-It writes artifacts/android-device.json; it does not claim iOS or lifecycle coverage.
-Instrumentation installs the fixture/test APK and uses synthetic test keys; do not run
-against another agent's active QA session. Remaining device scenarios and evidence
-requirements are in [compatibility](./docs/compatibility.md).
+The default runner is explicit direct AndroidJUnitRunner for this arm64-v8a Sparkling
+profile. It verifies the named serial, source bindings and the seven-case fixture,
+builds `:app:assembleDebug :app:assembleDebugAndroidTest`, selects the app/test APKs
+from output-metadata.json and installs both with `adb -s SERIAL install -r -t APK`.
+This replaces the app while retaining its data; it never uninstalls or clears data.
+It verifies the installed runner targets com.probe.e2e, then executes:
+
+```sh
+adb -s SERIAL shell am instrument -w -r -e class com.probe.e2e.SecureStoreDeviceTest \
+    com.probe.e2e.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+The gate captures fresh raw output and requires all seven unique expected test names,
+each with start/pass status, `OK (7 tests)` and final instrumentation code -1. Skips,
+failures, incomplete output and nonzero process exit fail. The receipt
+artifacts/android-device.json records mode `direct-android-junit`, archive/APK/source
+hashes, command, timestamps, raw path/hash and passed cases; failures are recorded too.
+The runner has a two-minute timeout. This is Debug native-storage coverage; it does not
+establish Release R8, JS/native, iOS, recovery or lifecycle coverage.
+
+On the checked AGP 7.4.2 / Pixel 9 Android 17 profile, connectedDebugAndroidTest's UTP
+path aborted before tests with IllegalAccessError between GeneratedMessageV3 and
+CodedInputStream.shouldDiscardUnknownFields across class loaders. Direct instrumentation
+ran the same seven tests successfully without upgrading host tooling. There is no silent
+fallback. The original `:app:connectedDebugAndroidTest` remains an optional manual
+UTP diagnostic, not a required passing gate on this profile; preserve its failure log.
+Instrumentation uses synthetic test keys and replaces the installed Debug app, so reserve
+the device before running. Remaining scenarios are in [compatibility](./docs/compatibility.md).
 
 ## Documentation and publication
 

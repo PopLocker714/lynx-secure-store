@@ -130,10 +130,34 @@ CONSUMER_ROOT=/fixture CONSUMER_TARBALL=/archive.tgz ANDROID_SERIAL=<owned-devic
     bun run check:android:device
 ```
 
-Нужны совпадающий installed tarball, указанное устройство и семь свежих XML-результатов.
-Записывается artifacts/android-device.json; покрытие iOS/lifecycle не утверждается.
-Instrumentation устанавливает fixture/test APK и использует синтетические ключи; не
-запускайте её во время чужой QA-сессии. Остальные сценарии и требования к evidence —
+Runner по умолчанию — явный direct AndroidJUnitRunner для этого arm64-v8a Sparkling
+профиля. Проверяются выбранный serial, source bindings и fixture с семью тестами.
+Gate собирает `:app:assembleDebug :app:assembleDebugAndroidTest`, выбирает app/test APK
+из output-metadata.json и устанавливает оба через `adb -s SERIAL install -r -t APK`.
+Приложение заменяется с сохранением данных; uninstall и очистка данных не выполняются.
+После проверки, что установленный runner нацелен на com.probe.e2e, запускается:
+
+```sh
+adb -s SERIAL shell am instrument -w -r -e class com.probe.e2e.SecureStoreDeviceTest \
+    com.probe.e2e.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Gate сохраняет свежий raw output и требует все семь уникальных ожидаемых имён тестов,
+start/pass status каждого, `OK (7 tests)` и final instrumentation code -1. Skips,
+failures, неполный вывод и ненулевой exit code отклоняются. Receipt
+artifacts/android-device.json содержит mode `direct-android-junit`, archive/APK/source
+hashes, command, timestamps, raw path/hash и passed cases; ошибки тоже записываются.
+Timeout runner — две минуты. Это Debug native-storage coverage, не подтверждение
+Release R8, JS/native, iOS, recovery или lifecycle.
+
+На проверенном профиле AGP 7.4.2 / Pixel 9 Android 17 UTP-путь connectedDebugAndroidTest
+прервался до тестов с IllegalAccessError между GeneratedMessageV3 и
+CodedInputStream.shouldDiscardUnknownFields в разных class loaders. Direct instrumentation
+успешно выполнила те же семь тестов без обновления host tooling. Скрытого fallback нет.
+Исходный `:app:connectedDebugAndroidTest` остаётся отдельной необязательной ручной
+UTP-диагностикой, а не обязательным проходящим gate этого профиля; сохраняйте failure log.
+Instrumentation использует синтетические ключи и заменяет установленный Debug app,
+поэтому заранее резервируйте устройство. Остальные сценарии —
 в [совместимости](./docs/compatibility.ru.md).
 
 ## Документация и публикация
