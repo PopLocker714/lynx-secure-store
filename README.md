@@ -15,9 +15,10 @@ Keystore-backed AES-256-GCM. No React Native, Expo or third-party JS runtime dep
 | Storage policy | Per-record Keystore key; ciphertext in noBackupFilesDir | Keychain AfterFirstUnlockThisDeviceOnly; no synchronization |
 | Biometric prompt, global clear, web fallback, multi-process access | Not provided | Not provided |
 
-The standard-v1 candidate awaits consumer acceptance. Historical device checks concern
-source `6ea2ae6`, not this artifact. Locked-device, reinstall/backup/restore and callbacks
-after LynxView destruction remain unverified. See [compatibility](./docs/compatibility.md).
+The standard-v1 runtime passed consumer Debug/Release on physical Android and iOS,
+including Android R8 and persistence. The package remains private: locked-device,
+reinstall/backup/restore and callbacks after LynxView destruction remain unverified.
+Exact artifacts and limits are in [compatibility](./docs/compatibility.md).
 
 ## Requirements
 

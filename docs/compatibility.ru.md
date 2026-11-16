@@ -28,7 +28,7 @@ Lynx Lab `b7afc39`, evidence `android-2026-11-16/results.json` и
 
 Стандарт v1 начинается с `996ce72` (runtime-код как у `6ea2ae6`, позже изменён README).
 `check:package` записывает source commit, dirty flag, SHA256 и путь tarball в
-`artifacts/package-evidence.json`. Новая consumer/device-приёмка ожидается.
+`artifacts/package-evidence.json`. Зафиксированная consumer/device-приёмка приведена ниже.
 Standalone Android: JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23, compileOnly Lynx 4.0.1. Standalone iOS: настоящий заголовок Lynx 3.9.0,
 arm64 compile/static analysis, локальный Xcode 27.2, target 12.0; CI выбирает Xcode 16.4.
@@ -59,3 +59,11 @@ restart и обновления поверх приложения. Locked-device
 Publish/release workflow не добавляется. Снятие private:true и изменение minimum support
 требуют отдельного решения. При проверке обновлений host сохраняйте verified-профили;
 фиксируйте candidate/blocked/unverified без необоснованного расширения ranges.
+
+## Зафиксированная consumer-приёмка (2026-11-17)
+
+Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 и iPhone 11 / iOS 18.4.1 Debug/Release прошли 10/10 JS/native сценариев, restart процесса и сохранность при Debug→Release, Android R8. Четыре сборки использовали архив `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; финальный архив меняет только CONTRIBUTING EN/RU, остальные 25 файлов идентичны. Профиль: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
+
+Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным. Locked-device, teardown callback, reinstall/backup/restore, minimum OS и remote CI остаются хвостами.
+
+Последующее изменение касается только документации; hash проверенного архива не обозначает новую упаковку. Пакет остаётся private.

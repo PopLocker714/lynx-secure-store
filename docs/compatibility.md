@@ -28,7 +28,7 @@ not exact-artifact acceptance of this migration.
 
 Standard v1 starts from `996ce72` (same runtime code as `6ea2ae6`, later README).
 `check:package` emits the candidate source commit, dirty flag, tarball SHA256 and path
-in `artifacts/package-evidence.json`. New consumer/device acceptance is pending.
+in `artifacts/package-evidence.json`. Recorded consumer/device acceptance follows below.
 Standalone Android checks use JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23 and compileOnly Lynx 4.0.1. Standalone iOS uses the actual Lynx 3.9.0 header,
 arm64 compile/static analysis, local Xcode 27.2 and target 12.0; CI selects Xcode 16.4.
@@ -58,3 +58,11 @@ Device access and destructive reinstall/reset must be coordinated with the fixtu
 No publish or release workflow is added. Removing private:true or changing minimum support
 requires a separate decision. Preserve verified profiles while evaluating host upgrades;
 record candidate/blocked/unverified honestly rather than broadening version ranges.
+
+## Recorded consumer acceptance (2026-11-17)
+
+Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 and iPhone 11 / iOS 18.4.1 Debug/Release passed 10/10 JS/native scenarios, process restart and in-place Debug→Release persistence, Android R8. The four builds used archive `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; the final archive changes only CONTRIBUTING EN/RU, with 25 other files identical. Profile: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
+
+Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing. Locked-device, teardown callback, reinstall/backup/restore, minimum OS and remote CI remain gaps.
+
+This follow-up changes documentation only; the recorded archive hashes refer to the tested artifacts, not a later repack. The package remains private.

@@ -15,9 +15,10 @@ Private-пакет, ещё не опубликован: асинхронное �
 | Политика хранения | Отдельный Keystore-ключ записи; ciphertext в noBackupFilesDir | Keychain AfterFirstUnlockThisDeviceOnly; без синхронизации |
 | Биометрия, глобальная очистка, web fallback, multi-process | Не предоставляется | Не предоставляется |
 
-Кандидат стандарта v1 ожидает consumer-приёмки. Исторические проверки устройств относятся
-к source `6ea2ae6`, не этому артефакту. Заблокированное устройство, reinstall/backup/restore
-и callback после уничтожения LynxView не проверены. См. [совместимость](./docs/compatibility.ru.md).
+Runtime стандарта v1 прошёл consumer Debug/Release на физических Android и iOS,
+включая Android R8 и сохранность данных. Пакет остаётся private: заблокированное устройство,
+reinstall/backup/restore и callback после уничтожения LynxView ещё не проверены.
+Точные архивы и границы — в [совместимости](./docs/compatibility.ru.md).
 
 ## Требования
 
