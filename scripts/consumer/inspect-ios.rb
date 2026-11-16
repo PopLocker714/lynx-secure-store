@@ -1,6 +1,7 @@
 require 'json'
 require 'yaml'
 require 'xcodeproj'
+require_relative 'source-filters'
 
 # Deliberately limited to the checked Sparkling 2.1 / Lynx 3.9 fixture layout.
 pod = ARGV.fetch(0)
@@ -30,6 +31,8 @@ library_project = Xcodeproj::Project.open("Pods/#{pod}.xcodeproj")
 library = target(library_project, pod)
 registry_project = Xcodeproj::Project.open('Pods/LynxLibraryRegistry.xcodeproj')
 registry = target(registry_project, 'LynxLibraryRegistry')
+source_configurations = assert_unfiltered_sources!(library_project, library)
+source_configurations.concat(assert_unfiltered_sources!(registry_project, registry))
 pods = Xcodeproj::Project.open('Pods/Pods.xcodeproj')
 app = Xcodeproj::Project.open('SparklingGo.xcodeproj')
 workspace = File.read('SparklingGo.xcworkspace/contents.xcworkspacedata')
@@ -69,5 +72,6 @@ puts JSON.generate({
     sources: library.source_build_phase.files_references.map { |ref| File.realpath(ref.real_path) },
     headers: library.headers_build_phase.files_references.map { |ref| File.realpath(ref.real_path) },
     registry: registry.source_build_phase.files_references.map { |ref| File.realpath(ref.real_path) },
+    sourceConfigurations: source_configurations.uniq,
     linkedTargets: bindings
 })

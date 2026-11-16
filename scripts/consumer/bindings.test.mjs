@@ -81,6 +81,7 @@ function fixture() {
             ),
         ],
         linkedTargets: {},
+        sourceConfigurations: [write(join(host, 'ios/Pods/Target Support Files/Source.xcconfig'))],
     }
     for (const path of [
         'ios/Pods/LynxSecureStore.xcodeproj/project.pbxproj',
@@ -108,6 +109,13 @@ test('rejects a stale GlobalStore Gradle directory despite matching node_modules
     const f = fixture()
     f.android.projects[0].directory = '/old-global-store/android'
     expect(() => validateAndroidBinding(f.host, f.installed, f.android)).toThrow('projectDir')
+})
+
+test('detects changes to inspected iOS source configurations after build', () => {
+    const f = fixture()
+    const evidence = { ios: validateIOSBinding(f.host, f.installed, f.ios) }
+    f.write(f.ios.sourceConfigurations[0], 'EXCLUDED_SOURCE_FILE_NAMES = Module.m')
+    expect(() => assertBindingFilesUnchanged(evidence)).toThrow('Build input changed')
 })
 
 test('rejects package project absent from Release runtime graph', () => {

@@ -75,6 +75,7 @@ export function validateAndroidBinding(host, installed, model) {
 }
 
 export function validateIOSBinding(host, installed, model) {
+    requireBinding(Array.isArray(model.sourceConfigurations), 'Missing source configuration inputs')
     const directory = join(installed, 'ios')
     requireBinding(model.podPath === directory, 'Podfile.lock points outside installed tarball')
     const support = join(host, 'ios/Pods/Target Support Files', pod)
@@ -115,6 +116,7 @@ export function validateIOSBinding(host, installed, model) {
         join(host, 'ios/SparklingGo.xcodeproj/project.pbxproj'),
         join(host, 'ios/Podfile.lock'),
         ...Object.values(model.linkedTargets).flatMap(Object.values),
+        ...model.sourceConfigurations,
     ]
     return { directory, files: fileEvidence([source, header, registry, ...projectFiles]) }
 }
@@ -153,6 +155,10 @@ export function verifyNativeBindings(hostPath, tarball, platforms = ['android', 
             )
         }
         if (platforms.includes('ios')) {
+            execFileSync('bundle', ['exec', 'ruby', join(scripts, 'source-filters.test.rb')], {
+                cwd: join(host, 'ios'),
+                stdio: 'inherit',
+            })
             const output = execFileSync(
                 'bundle',
                 ['exec', 'ruby', join(scripts, 'inspect-ios.rb'), pod],
