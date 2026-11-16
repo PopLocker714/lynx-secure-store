@@ -22,17 +22,33 @@
         "lynx.lib.json",
         "README.md",
         "README.ru.md",
-        "LICENSE"
+        "LICENSE",
+        "!android/build/**",
+        "!android/.gradle/**",
+        "docs",
+        "CONTRIBUTING.md",
+        "CONTRIBUTING.ru.md"
     ],
     "scripts": {
         "test": "bun test",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
         "build": "tsc -p tsconfig.build.json",
-        "lint": "biome check .",
-        "format": "biome format --write ."
+        "lint": "biome check --error-on-warnings .",
+        "format": "biome format --write .",
+        "prepack": "bun run build",
+        "check:package": "bun scripts/check-publishable.mjs",
+        "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run check:package",
+        "format:native": "bun scripts/native-tools.mjs format",
+        "check:android": "bun scripts/check-android.mjs",
+        "check:ios": "bun scripts/check-ios.mjs",
+        "check:consumer": "bun scripts/check-consumer.mjs",
+        "check:android:device": "bun scripts/check-android-device.mjs"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.0.0",
-        "typescript": "5.9.3"
+        "@biomejs/biome": "2.5.9",
+        "@types/bun": "1.4.0",
+        "@types/node": "26.6.6",
+        "typescript": "5.9.3",
+        "undici-types": "8.9.0"
     }
 }

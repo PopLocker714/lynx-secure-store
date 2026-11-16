@@ -1,5 +1,6 @@
 import { SecureStoreError } from './errors.js'
 
+/** Maximum UTF-8 value size before the internal bridge encoding. */
 export const MAX_VALUE_BYTES = 16 * 1024
 
 export function validateKey(key: unknown): asserts key is string {

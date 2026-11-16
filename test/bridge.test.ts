@@ -11,7 +11,7 @@ test('NUL survives the Android JNI string boundary without changing stored data'
         LynxSecureStoreModule: {
             setItem(_key: string, wire: string, callback: (value: string) => void) {
                 // Model NewStringUTF(value.c_str()), which truncated the original raw value.
-                const received = wire.split('\0')[0]
+                const received = wire.split('\0', 1).join('')
                 stored = JSON.parse(received).value
                 callback(JSON.stringify({ status: 'ok', value: null }))
             },

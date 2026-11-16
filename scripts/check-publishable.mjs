@@ -1,0 +1,164 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+mkdirSync('artifacts', { recursive: true })
+const examples = mkdtempSync(resolve('artifacts', 'examples-'))
+const temporary = mkdtempSync(join(tmpdir(), 'lynx-secure-store-pack-'))
+try {
+    const archive = join(temporary, 'package.tgz')
+    execFileSync('bun', ['pm', 'pack', '--filename', archive], { stdio: 'inherit' })
+    execFileSync('tar', ['-xzf', archive, '-C', temporary])
+    const root = join(temporary, 'package')
+    const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    const files = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' })
+        .trim()
+        .split('\n')
+        .map((file) => file.replace(/^package\//, ''))
+    const required = [
+        'lynx.lib.json',
+        'dist/index.js',
+        'dist/index.d.ts',
+        'android/build.gradle.kts',
+        'android/consumer-rules.pro',
+        'android/src/main/AndroidManifest.xml',
+        'android/src/main/java/dev/lynxlab/securestore/LynxSecureStoreModule.kt',
+        'android/src/main/java/dev/lynxlab/securestore/SecureStore.kt',
+        'ios/LynxSecureStore.podspec',
+        'ios/src/LynxSecureStoreModule.h',
+        'ios/src/LynxSecureStoreModule.m',
+        'LICENSE',
+        'README.md',
+        'README.ru.md',
+        'CONTRIBUTING.md',
+        'CONTRIBUTING.ru.md',
+    ]
+    function checkExports(value) {
+        if (typeof value === 'string') {
+            if (!value.startsWith('./') || !existsSync(join(root, value))) {
+                throw new Error(`Missing export target: ${value}`)
+            }
+        } else {
+            for (const child of Object.values(value)) checkExports(child)
+        }
+    }
+    if (metadata.private !== true) throw new Error('This development package must remain private')
+    checkExports(metadata.exports)
+    for (const file of required) {
+        if (!files.includes(file)) throw new Error(`Missing package file: ${file}`)
+    }
+    for (const file of files) {
+        if (
+            /^(?:android\/(?:build|\.gradle)\/|src\/__tests__\/|test\/|android-check\/|\.tools\/|artifacts\/)/.test(
+                file
+            )
+        ) {
+            throw new Error(`Development artifact leaked into package: ${file}`)
+        }
+        if (!file.endsWith('.md')) continue
+        if (
+            file.startsWith('docs/') &&
+            !file.endsWith('.ru.md') &&
+            !files.includes(file.replace(/\.md$/, '.ru.md'))
+        ) {
+            throw new Error(`Missing Russian documentation: ${file}`)
+        }
+        const markdown = readFileSync(join(root, file), 'utf8')
+        for (const match of markdown.matchAll(/\]\(([^)]+)\)/g)) {
+            const target = match[1].split('#')[0]
+            if (!target || /^(?:https?:|mailto:)/.test(target)) continue
+            if (!existsSync(resolve(root, dirname(file), target))) {
+                throw new Error(`Broken packaged documentation link: ${file} -> ${target}`)
+            }
+        }
+    }
+    const library = JSON.parse(readFileSync(join(root, 'lynx.lib.json'), 'utf8'))
+    if (
+        library.platforms?.android?.sourceDir !== 'android' ||
+        library.platforms?.android?.packageName !== 'dev.lynxlab.securestore' ||
+        library.platforms?.ios?.sourceDir !== 'ios' ||
+        library.platforms?.ios?.podspecPath !== 'ios/LynxSecureStore.podspec'
+    )
+        throw new Error('Invalid native autolink metadata')
+    const api = await import(pathToFileURL(join(root, 'dist/index.js')).href)
+    const store = new Map()
+    Reflect.set(globalThis, 'NativeModules', {
+        LynxSecureStoreModule: {
+            getItem(key, callback) {
+                const value = store.get(key)
+                callback(
+                    JSON.stringify({
+                        status: 'ok',
+                        value: value === undefined ? null : encodeURIComponent(value),
+                    })
+                )
+            },
+            setItem(key, wire, callback) {
+                store.set(key, JSON.parse(wire).value)
+                callback(JSON.stringify({ status: 'ok', value: null }))
+            },
+            deleteItem(key, callback) {
+                store.delete(key)
+                callback(JSON.stringify({ status: 'ok', value: null }))
+            },
+        },
+    })
+    try {
+        const value = 'package-smoke\0Привет 🔐'
+        await api.setItemAsync('token', value)
+        if ((await api.getItemAsync('token')) !== value)
+            throw new Error('Packaged read/write failed')
+        await api.deleteItemAsync('token')
+        if ((await api.getItemAsync('token')) !== null) throw new Error('Packaged delete failed')
+    } finally {
+        Reflect.deleteProperty(globalThis, 'NativeModules')
+    }
+    const exampleFiles = []
+    for (const document of ['README.md', 'README.ru.md']) {
+        for (const match of readFileSync(document, 'utf8').matchAll(/```ts\n([\s\S]*?)```/g)) {
+            const file = join(examples, `example-${exampleFiles.length}.ts`)
+            writeFileSync(file, match[1])
+            exampleFiles.push(file)
+        }
+    }
+    const config = join(examples, 'tsconfig.json')
+    writeFileSync(
+        config,
+        JSON.stringify({
+            extends: resolve('tsconfig.json'),
+            files: exampleFiles,
+            include: [],
+            exclude: [],
+        })
+    )
+    execFileSync('bun', [resolve('node_modules/typescript/bin/tsc'), '-p', config], {
+        stdio: 'inherit',
+    })
+    const hash = createHash('sha256').update(readFileSync(archive)).digest('hex')
+    mkdirSync('artifacts', { recursive: true })
+    const output = resolve('artifacts', `secure-store-${hash}.tgz`)
+    renameSync(archive, output)
+    const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    const dirty =
+        execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0
+    writeFileSync(
+        'artifacts/package-evidence.json',
+        `${JSON.stringify({ sourceCommit, dirty, sha256: hash, tarball: output }, null, 4)}\n`
+    )
+    console.log(`Source: ${sourceCommit}${dirty ? ' (dirty)' : ''}`)
+    console.log(`check-publishable: ${files.length} files; SHA256 ${hash}\n${output}`)
+} finally {
+    rmSync(examples, { recursive: true, force: true })
+    rmSync(temporary, { recursive: true, force: true })
+}

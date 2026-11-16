@@ -25,7 +25,8 @@ class LynxSecureStoreModule(
 
     companion object {
         // Shared across Lynx views: writes and deletes cannot overtake one another.
-        // Idle threads expire; no Activity, view or module is retained by the worker.
+        // Idle threads expire. Queued operations retain the module/store and callback
+        // until completion; the store itself keeps only applicationContext.
         private val worker =
             ThreadPoolExecutor(
                 1,

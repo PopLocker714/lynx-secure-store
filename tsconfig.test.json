@@ -1,0 +1,10 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "types": ["bun"],
+        "paths": {
+            "undici-types": ["./node_modules/undici-types"]
+        }
+    },
+    "include": ["src", "test"]
+}

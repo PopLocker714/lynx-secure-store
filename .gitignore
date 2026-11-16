@@ -6,3 +6,7 @@ android/build/
 
 artifacts/
 .tools/
+android-check/.gradle/
+android-check/.kotlin/
+android-check/build/
+android-check/local.properties

@@ -9,8 +9,10 @@ const messages = {
     protocol_error: 'The native module returned an invalid response.',
 } as const
 
+/** Stable error categories; absence is represented by null, never by an error code. */
 export type SecureStoreErrorCode = keyof typeof messages
 
+/** Sanitized storage failure. Never contains a key, value, native message or cause. */
 export class SecureStoreError extends Error {
     constructor(public readonly code: SecureStoreErrorCode) {
         super(`@lynx-lab/secure-store: ${messages[code]}`)
