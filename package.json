@@ -42,6 +42,7 @@
         "check:android": "bun scripts/check-android.mjs",
         "check:ios": "bun scripts/check-ios.mjs",
         "check:consumer": "bun scripts/check-consumer.mjs",
+        "check:consumer:bindings": "bun scripts/check-consumer-bindings.mjs",
         "check:android:device": "bun scripts/check-android-device.mjs"
     },
     "devDependencies": {

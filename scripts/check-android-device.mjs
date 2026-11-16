@@ -9,7 +9,7 @@ import {
     writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
-
+import { assertBindingFilesUnchanged, verifyNativeBindings } from './consumer/bindings.mjs'
 import { verifyConsumerPackage } from './consumer-package.mjs'
 
 const host = process.env.CONSUMER_ROOT
@@ -31,6 +31,7 @@ const disk = statfsSync(host)
 if (disk.bavail * disk.bsize < 25 * 1024 ** 3)
     throw new Error('Native instrumentation build requires at least 25 GiB free')
 const started = Date.now()
+const bindings = verifyNativeBindings(host, tarball, ['android'])
 execFileSync(
     './android/gradlew',
     [
@@ -59,10 +60,12 @@ for (const file of readdirSync(results, { recursive: true })) {
 }
 if (passed !== 7)
     throw new Error(`Expected seven fresh SecureStoreDeviceTest results; found ${passed}`)
+assertBindingFilesUnchanged(bindings)
+verifyConsumerPackage(host, tarball)
 mkdirSync('artifacts', { recursive: true })
 writeFileSync(
     'artifacts/android-device.json',
-    `${JSON.stringify({ sha256, serial, passed, results, date: new Date().toISOString() }, null, 4)}\n`
+    `${JSON.stringify({ sha256, bindings, serial, passed, results, date: new Date().toISOString() }, null, 4)}\n`
 )
 console.log(
     'Seven native storage tests passed. JS/native, iOS, recovery and lifecycle scenarios remain separate.'

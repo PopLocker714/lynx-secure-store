@@ -69,19 +69,55 @@ or profile change):
 
 ## Consumer builds and device tests
 
-Install the exact generated tarball in an isolated Sparkling fixture; install its JS
-and CocoaPods dependencies before running:
+The supported adapter is the `probe-e2e-android-verification` Sparkling fixture at
+source commit `59dc5e9`: Sparkling 2.1.0-rc.36, Lynx/plugin 3.9.0, Android app `:app`,
+and iOS `SparklingGo.xcworkspace` with SparklingGoInHouse/Debug and SparklingGo/Release.
+Other layouts/schemes are unsupported; extend the adapter with regression tests before
+using one. Deployment 15.6 is a host build override, not evidence for minimum iOS 12.
+
+Prepare your own fixture checkout at that commit; never modify a shared QA checkout.
+After the disk checks above, install the exact generated tarball with
+`bun add /absolute/archive.tgz`. Keep the fixture's Gemfile.lock and run
+`bundle exec pod install` from `ios`. Re-run pod install after every tarball replacement:
+a matching node_modules alone does not update cached Pod source paths.
+
+The pinned fixture already contains SecureStoreDeviceTest.kt under
+`android/app/src/androidTest/java/com/probe/e2e`, AndroidJUnitRunner and AndroidX test
+dependencies. Preserve app `kotlin.kapt`, `kapt(libs.lynx.processor)` (3.9.0), settings
+`org.lynxsdk.library-settings` and app `org.lynxsdk.library-build`; Sparkling's separate
+navigation autolink does not replace Lynx library registration. After installation,
+generate both registry compiler inputs from the fixture root:
 
 ```sh
+./android/gradlew -p android :app:generateDebugLynxLibraryRegistry \
+    :app:generateReleaseLynxLibraryRegistry --no-daemon
+```
+
+Use JDK 17 and the fixture's existing Android SDK. Do not transplant only the test file
+into a stock Sparkling template without the kapt, plugin and runner configuration above.
+The iOS Podfile uses cocoapods-lynx-library 3.9.0 and multiple Pod projects; pod install
+generates the registry source and links its target into both app targets.
+
+```sh
+CONSUMER_ROOT=/fixture CONSUMER_TARBALL=/archive.tgz bun run check:consumer:bindings
 CONSUMER_ROOT=/fixture CONSUMER_TARBALL=/archive.tgz bun run check:consumer
 ```
 
-The gate verifies every installed package byte and builds host JS, Android Debug/Release
-plus R8, and unsigned iOS Debug/Release. Defaults: SparklingGo.xcworkspace,
-SparklingGoInHouse/SparklingGo schemes, deployment 15.6. Override IOS_DEBUG_SCHEME,
-IOS_RELEASE_SCHEME, IOS_DEPLOYMENT_TARGET for an explicitly locked profile. Outputs stay
-in fixture Android build and ios/build-secure-store-consumer; receipt is
-artifacts/consumer-build.json with status compile-only. Device QA is separate.
+The first command records binding-only evidence. It verifies every installed archive
+byte, then reads actual Gradle Kotlin compiler sources, app runtime project dependencies
+and Java compiler registry inputs for Debug/Release. It also checks Podfile.lock against
+Manifest.lock, actual PBX source/header phases, scheme target UUIDs, linked Pods targets
+and inherited linker configurations. Canonical native roots must match the installed
+archive; compiled registries must register the package. Stale Pod paths, source sets and
+registries fail before native compilation. Missing registry inputs require the explicit
+preparation commands above; the gate does not repair the fixture silently.
+
+The second command builds host JS, Android Debug/Release plus R8, and unsigned iOS
+Debug/Release after those checks. It rechecks source hashes after the build. Outputs stay
+in fixture Android build and ios/build-secure-store-consumer; receipts are
+artifacts/consumer-bindings.json (binding-only) and artifacts/consumer-build.json
+(compile-only), including exact paths and SHA256 of native/build inputs. Set
+IOS_DEPLOYMENT_TARGET only for an explicitly locked host profile. Device QA is separate.
 
 The existing probe contains com.probe.e2e.SecureStoreDeviceTest with seven tests for
 Keystore/non-backup ciphertext/fresh nonce, Unicode/NUL, corruption, missing key,

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, statfsSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-
+import { assertBindingFilesUnchanged, verifyNativeBindings } from './consumer/bindings.mjs'
 import { hashFile as hash, verifyConsumerPackage } from './consumer-package.mjs'
 
 const host = process.env.CONSUMER_ROOT
@@ -23,6 +23,7 @@ verifyConsumerPackage(host, tarball)
 const run = (command, args, cwd = host) => execFileSync(command, args, { cwd, stdio: 'inherit' })
 checkDisk()
 run('bun', ['run', 'build'])
+const bindings = verifyNativeBindings(host, tarball)
 run('./android/gradlew', [
     '-p',
     'android',
@@ -36,8 +37,8 @@ if (!existsSync(mapping))
     throw new Error('Missing Android Release R8 mapping; enable minifyEnabled in the fixture')
 checkDisk()
 for (const [configuration, scheme] of [
-    ['Debug', process.env.IOS_DEBUG_SCHEME ?? 'SparklingGoInHouse'],
-    ['Release', process.env.IOS_RELEASE_SCHEME ?? 'SparklingGo'],
+    ['Debug', 'SparklingGoInHouse'],
+    ['Release', 'SparklingGo'],
 ]) {
     run(
         'xcodebuild',
@@ -61,9 +62,12 @@ for (const [configuration, scheme] of [
         join(host, 'ios')
     )
 }
+assertBindingFilesUnchanged(bindings)
+verifyConsumerPackage(host, tarball)
 mkdirSync('artifacts', { recursive: true })
 const evidence = {
     status: 'compile-only',
+    bindings,
     deviceQA: 'not-run',
     tarball: resolve(tarball),
     sha256: hash(tarball),
