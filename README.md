@@ -2,7 +2,7 @@
 
 # @lynx-lab/secure-store
 
-Private, unreleased asynchronous token storage for Lynx: iOS Keychain and Android
+MIT-licensed, open-source asynchronous token storage for Lynx (not yet released on npm): iOS Keychain and Android
 Keystore-backed AES-256-GCM. No React Native, Expo or third-party JS runtime dependency.
 
 ## Platform and feature support
@@ -16,7 +16,7 @@ Keystore-backed AES-256-GCM. No React Native, Expo or third-party JS runtime dep
 | Biometric prompt, global clear, web fallback, multi-process access | Not provided | Not provided |
 
 The standard-v1 runtime passed consumer Debug/Release on physical Android and iOS,
-including Android R8 and persistence. The package remains private: locked-device,
+including Android R8 and persistence. npm publication remains disabled with `private: true`: locked-device,
 reinstall/backup/restore and callbacks after LynxView destruction remain unverified.
 Exact artifacts and limits are in [compatibility](./docs/compatibility.md).
 
@@ -32,7 +32,8 @@ devices have not been verified. Historical checks used runtime 3.9.0, not compil
 
 ## Local installation
 
-There is no published release or package repository. Build and inspect a local tarball:
+The [source repository](https://github.com/PopLocker714/lynx-secure-store) is public.
+There is no published npm release yet. Build and inspect a local tarball:
 
 ```sh
 bun install --frozen-lockfile

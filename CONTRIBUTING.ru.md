@@ -58,7 +58,8 @@ ktlint загружается локально и проверяется SHA256.
 KGP 2.0.21; standalone strict checks выбирают language 1.9 для kapt и роняют свои
 Kotlin/Lint warnings без изменения host defaults. iOS компилирует arm64 с
 -Wall -Wextra -Werror и Clang static analysis против настоящего Lynx header.
-Это не linked consumer build. CI Xcode 16.4 и локальный Xcode 27.2 — отдельные профили.
+Это не linked consumer build. CI и локальные проверки используют Xcode 27.2. GitHub предоставляет образ runner xcode-27;
+версии macOS и SDK записываются отдельно от версии компилятора.
 
 Исключения native tooling (владелец Lynx Lab, обнаружено 2026-11-16, пересмотр до
 2026-12-16 или изменения профиля):

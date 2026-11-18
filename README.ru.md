@@ -2,7 +2,7 @@
 
 # @lynx-lab/secure-store
 
-Private-пакет, ещё не опубликован: асинхронное хранилище токенов Lynx через iOS Keychain
+Open-source пакет под MIT, ещё не опубликован в npm: асинхронное хранилище токенов Lynx через iOS Keychain
 и Android Keystore / AES-256-GCM. Без React Native, Expo и стороннего JS runtime.
 
 ## Поддержка платформ и возможностей
@@ -16,7 +16,7 @@ Private-пакет, ещё не опубликован: асинхронное �
 | Биометрия, глобальная очистка, web fallback, multi-process | Не предоставляется | Не предоставляется |
 
 Runtime стандарта v1 прошёл consumer Debug/Release на физических Android и iOS,
-включая Android R8 и сохранность данных. Пакет остаётся private: заблокированное устройство,
+включая Android R8 и сохранность данных. Публикация npm пока отключена через `private: true`: заблокированное устройство,
 reinstall/backup/restore и callback после уничтожения LynxView ещё не проверены.
 Точные архивы и границы — в [совместимости](./docs/compatibility.ru.md).
 
@@ -32,7 +32,8 @@ runtime поставляет host. iOS объявляет 12.0 и использ
 
 ## Локальная установка
 
-Опубликованного релиза и репозитория пакета нет. Соберите и проверьте локальный tarball:
+[Исходный репозиторий](https://github.com/PopLocker714/lynx-secure-store) публичный.
+Релиза в npm пока нет. Соберите и проверьте локальный tarball:
 
 ```sh
 bun install --frozen-lockfile

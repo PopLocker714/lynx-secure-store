@@ -2,7 +2,7 @@
 
 # Compatibility and acceptance
 
-This package remains private at 0.0.0-development. Support intent differs from tested
+The source is public under MIT; npm publishing remains disabled (`private: true`) at 0.0.0-development. Support intent differs from tested
 profiles: Sparkling is the initial host, and there is no second verified profile yet.
 Changing a host/runtime requires a locked candidate fixture and regression checks on the
 previous profile. Do not infer runtime support from compileOnly SDK or TypeScript types.
@@ -65,4 +65,4 @@ Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b901
 
 Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing. Locked-device, teardown callback, reinstall/backup/restore, minimum OS and remote CI remain gaps.
 
-This follow-up changes documentation only; the recorded archive hashes refer to the tested artifacts, not a later repack. The package remains private.
+This follow-up changes documentation only; the recorded archive hashes refer to the tested artifacts, not a later repack. npm publishing remains disabled; the source repository is public under MIT.

@@ -2,7 +2,7 @@
 
 # Совместимость и приёмка
 
-Пакет остаётся private с версией 0.0.0-development. Намерение поддержки отличается от
+Исходники публичны под MIT; публикация npm отключена (`private: true`), версия 0.0.0-development. Намерение поддержки отличается от
 проверенных профилей: Sparkling — первый host, второго verified-профиля пока нет.
 Изменение host/runtime требует закреплённого candidate fixture и регрессии на прежней
 связке. CompileOnly SDK и TypeScript types не определяют поддержку runtime.
@@ -66,4 +66,4 @@ Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b901
 
 Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным. Locked-device, teardown callback, reinstall/backup/restore, minimum OS и remote CI остаются хвостами.
 
-Последующее изменение касается только документации; hash проверенного архива не обозначает новую упаковку. Пакет остаётся private.
+Последующее изменение касается только документации; hash проверенного архива не обозначает новую упаковку. Публикация npm отключена; исходный репозиторий публичный под MIT.

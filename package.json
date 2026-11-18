@@ -4,6 +4,10 @@
     "private": true,
     "description": "Asynchronous token storage for Lynx using iOS Keychain and Android Keystore.",
     "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/PopLocker714/lynx-secure-store.git"
+    },
     "type": "module",
     "packageManager": "bun@1.4.0",
     "exports": {

@@ -58,7 +58,8 @@ already installed exact versions. Android uses Gradle wrapper 8.9, AGP 8.7.0 and
 2.0.21; standalone strict checks select language 1.9 for kapt and fail own Kotlin/Lint
 warnings without changing host defaults. iOS compiles arm64 with -Wall -Wextra -Werror
 and Clang static analysis against a real Lynx header. This is not a linked consumer build.
-CI's Xcode 16.4 and local Xcode 27.2 are distinct profiles.
+CI and local checks pin Xcode 27.2. GitHub provides the xcode-27 runner image;
+record the host macOS and SDK versions separately from the compiler version.
 
 Native tooling exceptions (owner Lynx Lab, observed 2026-11-16, review by 2026-12-16
 or profile change):
