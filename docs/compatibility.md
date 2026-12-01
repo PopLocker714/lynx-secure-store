@@ -7,6 +7,24 @@ profiles: Sparkling is the initial host, and there is no second verified profile
 Changing a host/runtime requires a locked candidate fixture and regression checks on the
 previous profile. Do not infer runtime support from compileOnly SDK or TypeScript types.
 
+## Verified profile and OS minimums
+
+| Scope | Android | iOS |
+|---|---|---|
+| Declared module minimum | API 23 | iOS 12.0 |
+| Minimum in the tested consumer build | API 24 | iOS 15.6 |
+| Release tested on hardware | Pixel 9 / Android 17 (R8) | iPhone 11 / iOS 18.4.1 |
+
+On 2026-12-01, probe `6ac54fe` with Sparkling 2.1.0-rc.36 and Lynx 3.9.0
+passed Secure Store 10/10 on both phones, including leading U+FEFF, NUL, concurrent
+operations and persistence after a process restart. The tested Secure Store source
+was `964478f`, tarball SHA256 `6f9e2fa553e1f4858fcff030682707a94279327242d357b645645268b6c23645`.
+Testing at the declared minimums is pending.
+
+Results from other devices and OS versions are welcome. In an
+[issue](https://github.com/PopLocker714/lynx-secure-store/issues), include the device model,
+OS, package and host/runtime versions, build variant, steps and result. Use synthetic values.
+
 ## Historical evidence
 
 Lynx Lab `b7afc39`, evidence `android-2026-11-16/results.json` and
@@ -29,14 +47,14 @@ not exact-artifact acceptance of this migration.
 Standard v1 starts from `996ce72` (same runtime code as `6ea2ae6`, later README).
 `check:package` emits the candidate source commit, dirty flag, tarball SHA256 and path
 in `artifacts/package-evidence.json`. Recorded consumer/device acceptance follows below.
-Standalone Android checks use JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
+Standalone Android checks use JDK 17 (Java/Kotlin target 11), Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23 and compileOnly Lynx 4.0.1. Standalone iOS uses the actual Lynx 3.9.0 header,
 arm64 compile/static analysis, local Xcode 27.2 and target 12.0. On 2026-11-18, all CI
 jobs passed on `0ac0db7`, including iOS (Xcode 27.2 on `xcode-27`). See the [CI receipt](https://github.com/PopLocker714/lynx-lab/blob/docs/package-standards/docs/evidence/local-ci-2026-11-18/results.json).
 Update native and JavaScript together for the framing change. The new native code also
 accepts the previous write envelope, and existing stored records use the same format.
 A successful standalone compile does not prove consumer linking, autolink or device behaviour.
-GitHub workflow execution is separate from local checks and is not claimed here.
+The CI receipt above applies to its recorded commit.
 
 The historical iOS host required deployment target 15.6 with Xcode 27.2 and old Pods.
 Neither that override nor an iOS 18.4.1 run verifies the library's declared iOS 12 minimum.

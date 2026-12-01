@@ -26,9 +26,8 @@ Call native operations from the Lynx background thread (BTS), for example an eff
 event handler. ReactLynx module scope also executes on the main thread. Imports perform
 no native work. Sparkling is the first host; other hosts need their own integration checks.
 
-Android declares min SDK 23 / compile SDK 35 / Java 11; Lynx 4.0.1 is compileOnly and the
-host supplies its runtime. iOS declares 12.0 and uses the host's Lynx pod. Minimum-OS
-devices have not been verified. Historical checks used runtime 3.9.0, not compileOnly 4.0.1.
+Declared minimums are Android API 23 and iOS 12.0. The host can require newer versions.
+Testing at these minimums is pending. See [verified profiles](./docs/compatibility.md#verified-profile-and-os-minimums).
 
 ## Local installation
 

@@ -7,6 +7,25 @@
 Изменение host/runtime требует закреплённого candidate fixture и регрессии на прежней
 связке. CompileOnly SDK и TypeScript types не определяют поддержку runtime.
 
+## Проверенная связка и минимальные ОС
+
+| Уровень совместимости | Android | iOS |
+|---|---|---|
+| Объявленный минимум модуля | API 23 | iOS 12.0 |
+| Минимум установки протестированного приложения | API 24 | iOS 15.6 |
+| Release проверен на устройстве | Pixel 9 / Android 17 (R8) | iPhone 11 / iOS 18.4.1 |
+
+1 декабря 2026 года пробник `6ac54fe` на Sparkling 2.1.0-rc.36 и Lynx 3.9.0
+прошёл Secure Store 10/10 на обоих телефонах, включая ведущий U+FEFF, NUL,
+параллельные операции и сохранность после перезапуска процесса. Проверены исходники
+Secure Store `964478f`, SHA256 архива `6f9e2fa553e1f4858fcff030682707a94279327242d357b645645268b6c23645`.
+На заявленных минимальных ОС проверки пока не проводились.
+
+Приветствуются результаты с других устройств и версий ОС. В
+[issue](https://github.com/PopLocker714/lynx-secure-store/issues) укажите модель,
+версию ОС, версии пакета, хоста и runtime, тип сборки, шаги и результат.
+Используйте тестовые значения.
+
 ## Историческое evidence
 
 Lynx Lab `b7afc39`, evidence `android-2026-11-16/results.json` и
@@ -29,14 +48,14 @@ Lynx Lab `b7afc39`, evidence `android-2026-11-16/results.json` и
 Стандарт v1 начинается с `996ce72` (runtime-код как у `6ea2ae6`, позже изменён README).
 `check:package` записывает source commit, dirty flag, SHA256 и путь tarball в
 `artifacts/package-evidence.json`. Зафиксированная consumer/device-приёмка приведена ниже.
-Standalone Android: JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
+Standalone Android: JDK 17 (целевая версия Java/Kotlin 11), Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23, compileOnly Lynx 4.0.1. Standalone iOS: настоящий заголовок Lynx 3.9.0,
 arm64 compile/static analysis, локальный Xcode 27.2, target 12.0. 18 ноября 2026 на `0ac0db7`
 прошли все задачи CI, включая iOS (Xcode 27.2 на `xcode-27`). См. [результаты CI](https://github.com/PopLocker714/lynx-lab/blob/docs/package-standards/docs/evidence/local-ci-2026-11-18/results.json).
 Для нового формата запроса обновляйте native и JavaScript вместе. Новый native принимает
 прежний формат запроса, формат хранимых записей сохранён.
 Успех standalone-компиляции не доказывает linking/autolink consumer и поведение устройства.
-Выполнение GitHub workflow отдельно от локальных checks и здесь не утверждается.
+Результаты CI выше относятся к указанному коммиту.
 
 Историческому iOS host требовался deployment target 15.6 с Xcode 27.2 и старыми Pods.
 Ни override, ни iOS 18.4.1 не проверяют заявленный минимум iOS 12. Устройства Android
