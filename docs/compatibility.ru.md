@@ -31,7 +31,10 @@ Lynx Lab `b7afc39`, evidence `android-2026-11-16/results.json` и
 `artifacts/package-evidence.json`. Зафиксированная consumer/device-приёмка приведена ниже.
 Standalone Android: JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23, compileOnly Lynx 4.0.1. Standalone iOS: настоящий заголовок Lynx 3.9.0,
-arm64 compile/static analysis, локальный Xcode 27.2, target 12.0; CI выбирает Xcode 16.4.
+arm64 compile/static analysis, локальный Xcode 27.2, target 12.0. 18 ноября 2026 на `0ac0db7`
+прошли все задачи CI, включая iOS (Xcode 27.2 на `xcode-27`). См. [результаты CI](https://github.com/PopLocker714/lynx-lab/blob/docs/package-standards/docs/evidence/local-ci-2026-11-18/results.json).
+Для нового формата запроса обновляйте native и JavaScript вместе. Новый native принимает
+прежний формат запроса, формат хранимых записей сохранён.
 Успех standalone-компиляции не доказывает linking/autolink consumer и поведение устройства.
 Выполнение GitHub workflow отдельно от локальных checks и здесь не утверждается.
 
@@ -64,6 +67,8 @@ Publish/release workflow не добавляется. Снятие private:true 
 
 Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 и iPhone 11 / iOS 18.4.1 Debug/Release прошли 10/10 JS/native сценариев, restart процесса и сохранность при Debug→Release, Android R8. Четыре сборки использовали архив `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; финальный архив меняет только CONTRIBUTING EN/RU, остальные 25 файлов идентичны. Профиль: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
 
-Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным. Locked-device, teardown callback, reinstall/backup/restore, minimum OS и remote CI остаются хвостами.
+Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным. Locked-device, teardown callback, reinstall/backup/restore, и minimum OS остаются хвостами.
 
-Последующее изменение касается только документации; hash проверенного архива не обозначает новую упаковку. Публикация npm отключена; исходный репозиторий публичный под MIT.
+Хеши выше относятся к историческим артефактам. Новым кандидатам нужна отдельная проверка исходников и архива. Публикация npm отключена; исходный репозиторий публичный под MIT.
+
+Проверка привязки исходников рассчитана на зафиксированный профиль Sparkling 2.1.0-rc.36 / Lynx 3.9.0. Для проверки нового host сверяйте разрешённые версии в его отдельной фикстуре.

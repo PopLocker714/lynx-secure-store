@@ -217,7 +217,7 @@ test('value validation measures UTF-8 before transport encoding and preserves em
     const stored: unknown[] = []
     install({
         setItem: (_key, wire, callback) => {
-            stored.push(JSON.parse(wire).value)
+            stored.push(JSON.parse(wire).framedValue.slice(1))
             callback(ok(null))
         },
     })

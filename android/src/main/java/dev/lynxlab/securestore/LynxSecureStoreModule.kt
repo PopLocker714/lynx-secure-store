@@ -51,8 +51,16 @@ class LynxSecureStoreModule(
     ) = submit(callback) {
         val value =
             try {
-                JSONObject(valueJson).opt("value") as? String
-                    ?: throw StoreFailure("invalid_argument")
+                val payload = JSONObject(valueJson)
+                if (payload.has("framedValue")) {
+                    val framed = payload.opt("framedValue") as? String
+                    if (framed == null || !framed.startsWith("!")) {
+                        throw StoreFailure("invalid_argument")
+                    }
+                    framed.substring(1)
+                } else {
+                    payload.opt("value") as? String ?: throw StoreFailure("invalid_argument")
+                }
             } catch (_: JSONException) {
                 throw StoreFailure("invalid_argument")
             }

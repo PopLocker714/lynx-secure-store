@@ -31,7 +31,10 @@ Standard v1 starts from `996ce72` (same runtime code as `6ea2ae6`, later README)
 in `artifacts/package-evidence.json`. Recorded consumer/device acceptance follows below.
 Standalone Android checks use JDK 17, Gradle 8.9, AGP 8.7.0, Kotlin 2.0.21, compile SDK 35,
 min SDK 23 and compileOnly Lynx 4.0.1. Standalone iOS uses the actual Lynx 3.9.0 header,
-arm64 compile/static analysis, local Xcode 27.2 and target 12.0; CI selects Xcode 16.4.
+arm64 compile/static analysis, local Xcode 27.2 and target 12.0. On 2026-11-18, all CI
+jobs passed on `0ac0db7`, including iOS (Xcode 27.2 on `xcode-27`). See the [CI receipt](https://github.com/PopLocker714/lynx-lab/blob/docs/package-standards/docs/evidence/local-ci-2026-11-18/results.json).
+Update native and JavaScript together for the framing change. The new native code also
+accepts the previous write envelope, and existing stored records use the same format.
 A successful standalone compile does not prove consumer linking, autolink or device behaviour.
 GitHub workflow execution is separate from local checks and is not claimed here.
 
@@ -63,6 +66,9 @@ record candidate/blocked/unverified honestly rather than broadening version rang
 
 Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 and iPhone 11 / iOS 18.4.1 Debug/Release passed 10/10 JS/native scenarios, process restart and in-place Debug→Release persistence, Android R8. The four builds used archive `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; the final archive changes only CONTRIBUTING EN/RU, with 25 other files identical. Profile: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
 
-Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing. Locked-device, teardown callback, reinstall/backup/restore, minimum OS and remote CI remain gaps.
+Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing. Locked-device, teardown callback, reinstall/backup/restore, and minimum OS remain gaps.
 
-This follow-up changes documentation only; the recorded archive hashes refer to the tested artifacts, not a later repack. npm publishing remains disabled; the source repository is public under MIT.
+The archive hashes above identify the historical artifacts. New candidates require their own source and artifact verification. npm publishing remains disabled; the source repository is public under MIT.
+
+The source-binding gate targets the pinned Sparkling 2.1.0-rc.36 / Lynx 3.9.0
+profile. For a new host, verify resolved versions in its separate candidate fixture.

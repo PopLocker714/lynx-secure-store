@@ -46,6 +46,27 @@ static BOOL ValidKey(NSString *key) {
     return [key rangeOfCharacterFromSet:allowed.invertedSet].location == NSNotFound;
 }
 
+static NSString *DecodeStoredValue(NSData *data) {
+    // UTF-8 decoding skips a leading BOM. Place it inside the string before decoding.
+    NSMutableData *framed = [NSMutableData dataWithBytes:"!" length:1];
+    [framed appendData:data];
+    return [[[NSString alloc] initWithData:framed
+                                  encoding:NSUTF8StringEncoding] substringFromIndex:1];
+}
+
+static NSString *DecodeWriteValue(id payload) {
+    if (![payload isKindOfClass:NSDictionary.class])
+        return nil;
+    id framed = payload[@"framedValue"];
+    if (framed)
+        return [framed isKindOfClass:NSString.class] && [framed hasPrefix:@"!"]
+                   ? [framed substringFromIndex:1]
+                   : nil;
+    // Older JavaScript bundles still send the original envelope.
+    id value = payload[@"value"];
+    return [value isKindOfClass:NSString.class] ? value : nil;
+}
+
 static NSMutableDictionary *Query(NSString *key) {
     NSString *bundle = NSBundle.mainBundle.bundleIdentifier;
     if (!bundle.length)
@@ -104,7 +125,7 @@ static NSMutableDictionary *Query(NSString *key) {
             callback(Response(@"corrupt_data", nil));
             return;
         }
-        NSString *value = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+        NSString *value = DecodeStoredValue(data);
         callback(Response(value ? nil : @"corrupt_data", value));
     });
 }
@@ -118,8 +139,8 @@ static NSMutableDictionary *Query(NSString *key) {
         NSData *jsonData = [valueJson dataUsingEncoding:NSUTF8StringEncoding];
         id payload =
             jsonData ? [NSJSONSerialization JSONObjectWithData:jsonData options:0 error:nil] : nil;
-        id value = [payload isKindOfClass:NSDictionary.class] ? payload[@"value"] : nil;
-        if (![value isKindOfClass:NSString.class]) {
+        NSString *value = DecodeWriteValue(payload);
+        if (!value) {
             callback(Response(@"invalid_argument", nil));
             return;
         }

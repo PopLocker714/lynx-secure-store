@@ -5,14 +5,17 @@ afterEach(() => {
     Reflect.deleteProperty(globalThis, 'NativeModules')
 })
 
-test('NUL survives the Android JNI string boundary without changing stored data', async () => {
+test('NUL and leading U+FEFF survive the native string boundary', async () => {
     let stored: unknown
     Reflect.set(globalThis, 'NativeModules', {
         LynxSecureStoreModule: {
             setItem(_key: string, wire: string, callback: (value: string) => void) {
                 // Model NewStringUTF(value.c_str()), which truncated the original raw value.
                 const received = wire.split('\0', 1).join('')
-                stored = JSON.parse(received).value
+                const value: string = JSON.parse(received).framedValue
+                // Foundation removes U+FEFF only at the beginning of a decoded string.
+                expect(value.startsWith('!')).toBe(true)
+                stored = value.slice(1)
                 callback(JSON.stringify({ status: 'ok', value: null }))
             },
             getItem(_key: string, callback: (value: string) => void) {
@@ -22,10 +25,11 @@ test('NUL survives the Android JNI string boundary without changing stored data'
             deleteItem() {},
         },
     })
-    const value = 'prefix\0Привет 🔐\n"\\suffix 100% + %00'
-    await setItemAsync('token', value)
-    expect(stored).toBe(value)
-    expect(await getItemAsync('token')).toBe(value)
+    for (const value of ['\uFEFF', '\uFEFF\uFEFF\0Привет 🔐\n"\\suffix 100% + %00']) {
+        await setItemAsync('token', value)
+        expect(stored).toBe(value)
+        expect(await getItemAsync('token')).toBe(value)
+    }
 })
 
 test('an absent native module rejects instead of claiming successful storage', async () => {

@@ -105,7 +105,7 @@ try {
                 )
             },
             setItem(key, wire, callback) {
-                store.set(key, JSON.parse(wire).value)
+                store.set(key, JSON.parse(wire).framedValue.slice(1))
                 callback(JSON.stringify({ status: 'ok', value: null }))
             },
             deleteItem(key, callback) {
