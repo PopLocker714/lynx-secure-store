@@ -18,9 +18,9 @@ Keystore-backed AES-256-GCM. No React Native, Expo or third-party JS runtime dep
 The standard-v1 runtime passed consumer Debug/Release on physical Android and iOS,
 including Android R8. Release tests covered process restart and reinstall on both
 platforms. On iOS the record was still readable after reboot and the first unlock.
-Android Debug covered delivery of a late response after `LynxView.destroy()`.
-Reads while iOS is locked, backup/restore and iOS callback delivery after view destruction
-remain unverified. npm publication remains disabled with `private: true`.
+Debug probes covered late response delivery after teardown on a Pixel and an iOS simulator.
+Reads while iOS is locked and backup/restore remain unverified. npm publication remains
+disabled with `private: true`.
 Exact artifacts and limits are in [compatibility](./docs/compatibility.md).
 
 ## Requirements

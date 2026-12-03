@@ -100,8 +100,15 @@ On Pixel 9 in Debug, probe `4b9e0d5` passed 8/8 instrumentation tests. The
 teardown test held a real native read result until after `LynxView.destroy()`
 returned. A fresh view received the control response. The destroyed view
 reported no JS callback during the one-second observation window after the
-control response. Reads while iOS is locked, backup/restore, iOS teardown,
-and the minimum OS versions remain unverified.
+control response.
+
+On the iPhone 18 Pro simulator with iOS 27.0, probe `2d52180` passed all three
+repetitions of the Debug teardown XCTest with the same archive. The test released
+the native result after `clearForDestroy()` and the `LynxModule.destroy` signal.
+A fresh view received the control response. The destroyed view reported no
+callback during the one-second observation window after the control response.
+Teardown on a physical iPhone, reads while iOS is locked, backup/restore, and the
+minimum OS versions remain unverified.
 
 The archive hashes above identify the historical artifacts. New candidates require their own source and artifact verification. npm publishing remains disabled; the source repository is public under MIT.
 
