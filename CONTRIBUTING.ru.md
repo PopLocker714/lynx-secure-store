@@ -167,3 +167,8 @@ EN/RU-пары обновляются вместе, связанные доку�
 public declarations и точные artifact hashes. Эти checks не публикуют npm, не push-ят
 remote/GitHub и не меняют private:false. Source URL podspec — только будущий адрес релиза;
 пока используйте локальные архивы.
+
+Запустите `bun run release:prepare` из чистого коммита с версией кандидата и
+записью в changelog. Команда сохраняет проверенный `package.tgz` и манифест с
+коммитом и SHA-256 в `artifacts/release-candidate/<sha256>/`. Ручной workflow
+GitHub **Prepare release** выполняет ту же команду после успешного CI на `main`.

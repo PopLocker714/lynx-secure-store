@@ -2,7 +2,7 @@
 
 # Compatibility and acceptance
 
-The source is public under MIT; npm publishing remains disabled (`private: true`) at 0.0.0-development. Support intent differs from tested
+The source is public under MIT. Candidate 0.1.0 is prepared with `private: true`. Support intent differs from tested
 profiles: Sparkling is the initial host, and there is no second verified profile yet.
 Changing a host/runtime requires a locked candidate fixture and regression checks on the
 previous profile. Do not infer runtime support from compileOnly SDK or TypeScript types.
@@ -76,8 +76,8 @@ in-place upgrade. Confirm reinstall, reboot, locked-device access, backup/restor
 and callback delivery after LynxView destruction in the relevant platform profiles.
 Device access and destructive reinstall/reset must be coordinated with the fixture owner.
 
-No publish or release workflow is added. Removing private:true or changing minimum support
-requires a separate decision. Preserve verified profiles while evaluating host upgrades;
+The release workflow currently prepares an archive and its manifest. Removing `private: true`
+or changing minimum support requires a separate decision. Preserve verified profiles while evaluating host upgrades;
 record candidate/blocked/unverified honestly rather than broadening version ranges.
 
 ## Recorded consumer acceptance (2026-11-17)

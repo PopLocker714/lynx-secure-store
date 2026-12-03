@@ -165,3 +165,8 @@ Update English/Russian pairs together; linked documents ship in the tarball. Sav
 public declaration comparisons and exact artifact hashes. No npm release, remote push,
 GitHub publication or private:false change is part of these checks. The podspec source
 URL is only a future release address; use local archives now.
+
+Run `bun run release:prepare` from a clean commit with the candidate version and
+changelog. It writes the inspected `package.tgz` and its commit and SHA-256 manifest
+under `artifacts/release-candidate/<sha256>/`. The manual GitHub **Prepare release**
+workflow runs the same command after CI succeeds on `main`.

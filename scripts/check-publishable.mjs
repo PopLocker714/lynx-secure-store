@@ -154,7 +154,18 @@ try {
         execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim().length > 0
     writeFileSync(
         'artifacts/package-evidence.json',
-        `${JSON.stringify({ sourceCommit, dirty, sha256: hash, tarball: output }, null, 4)}\n`
+        `${JSON.stringify(
+            {
+                name: metadata.name,
+                version: metadata.version,
+                sourceCommit,
+                dirty,
+                sha256: hash,
+                tarball: output,
+            },
+            null,
+            4
+        )}\n`
     )
     console.log(`Source: ${sourceCommit}${dirty ? ' (dirty)' : ''}`)
     console.log(`check-publishable: ${files.length} files; SHA256 ${hash}\n${output}`)
