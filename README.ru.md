@@ -16,8 +16,11 @@ Open-source пакет под MIT, ещё не опубликован в npm: а
 | Биометрия, глобальная очистка, web fallback, multi-process | Не предоставляется | Не предоставляется |
 
 Runtime стандарта v1 прошёл consumer Debug/Release на физических Android и iOS,
-включая Android R8 и сохранность данных. Публикация npm пока отключена через `private: true`: заблокированное устройство,
-reinstall/backup/restore и callback после уничтожения LynxView ещё не проверены.
+включая Android R8. В Release проверены перезапуск процесса и переустановка на
+обеих платформах. На iOS запись читалась после перезагрузки и первого
+разблокирования. В Android Debug проверен поздний ответ после `LynxView.destroy()`.
+Открыты чтение на заблокированном iPhone, backup/restore и поздний callback
+после уничтожения view на iOS. Публикация npm пока отключена через `private: true`.
 Точные архивы и границы — в [совместимости](./docs/compatibility.ru.md).
 
 ## Требования

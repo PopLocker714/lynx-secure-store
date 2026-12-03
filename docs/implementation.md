@@ -11,8 +11,10 @@ Idle threads expire after 30 seconds. Queued lambdas retain their module/store a
 until completion; SecureStore holds applicationContext, not an Activity. Callback delivery
 occurs outside the operation catch to avoid a second invocation after a callback failure.
 iOS uses a serial dispatch queue; blocks retain arguments/callbacks through completion.
-There are no UI operations. Actual callback behaviour after view destruction is unverified;
-a destroyed bridge may drop completion. The public API adds neither timeout nor cancellation.
+There are no UI operations. A destroyed bridge may drop completion. The Android Debug
+probe verified that a delayed native read response did not reach the destroyed view,
+and that a fresh view received a response. The iOS teardown path awaits verification.
+The public API adds neither timeout nor cancellation.
 
 Android uses one non-exportable AES-256-GCM Keystore key per record and a fresh 12-byte
 nonce per write. AAD binds the ciphertext to the key name and versioned namespace.

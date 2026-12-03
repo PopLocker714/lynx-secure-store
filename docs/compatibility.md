@@ -72,8 +72,8 @@ without editing it, and checks seven fresh results. JS/native UI scenarios remai
 
 Cover Unicode/NUL, limits, absence, CRUD, failed overwrite, corruption, lost Keystore key,
 ordering across module instances, autolink/R8, persistence after process restart and
-in-place upgrade. Locked-device/reboot, reinstall/backup/restore and callback after
-LynxView destruction remain outstanding. These are acceptance gaps, not stable guarantees.
+in-place upgrade. Confirm reinstall, reboot, locked-device access, backup/restore
+and callback delivery after LynxView destruction in the relevant platform profiles.
 Device access and destructive reinstall/reset must be coordinated with the fixture owner.
 
 No publish or release workflow is added. Removing private:true or changing minimum support
@@ -84,7 +84,24 @@ record candidate/blocked/unverified honestly rather than broadening version rang
 
 Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 and iPhone 11 / iOS 18.4.1 Debug/Release passed 10/10 JS/native scenarios, process restart and in-place Debug→Release persistence, Android R8. The four builds used archive `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; the final archive changes only CONTRIBUTING EN/RU, with 25 other files identical. Profile: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
 
-Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing. Locked-device, teardown callback, reinstall/backup/restore, and minimum OS remain gaps.
+Release 10/10 and actual native source bindings also passed on both devices with ReactLynx 0.125.0 / Rsbuild 2.1.10 and the same native host (probe `616c66a`, evidence `51ae596`). Old AGP UTP aborted before tests; direct instrumentation passed. An extra Debug test APK on Release failed and is not claimed passing.
+
+## Recorded consumer acceptance (2026-12-03)
+
+Archive `ed21e74acb6c14d694ccf4f04cd86fbb44672de68782f48bdcbee28cbceb690d`
+from source `a79ae15` passed 10/10 in Release before and after reinstall
+on Pixel 9 / Android 17 (R8) and iPhone 11 / iOS 18.4.1 (probe `f18cbe8`).
+The prior record was readable after process restart on both devices. After
+reinstall the record was absent on Android and readable on the same iPhone
+with the same app identity. On iPhone the record was readable after a lock/unlock
+cycle and after the first unlock following reboot.
+
+On Pixel 9 in Debug, probe `4b9e0d5` passed 8/8 instrumentation tests. The
+teardown test held a real native read result until after `LynxView.destroy()`
+returned. A fresh view received the control response. The destroyed view
+reported no JS callback during the one-second observation window after the
+control response. Reads while iOS is locked, backup/restore, iOS teardown,
+and the minimum OS versions remain unverified.
 
 The archive hashes above identify the historical artifacts. New candidates require their own source and artifact verification. npm publishing remains disabled; the source repository is public under MIT.
 

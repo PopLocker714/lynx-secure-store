@@ -74,9 +74,10 @@ Debug/Release обеих платформ и Android R8. `check:consumer` све
 
 Проверяются Unicode/NUL, лимиты, отсутствие записи, CRUD, failed overwrite, corruption,
 потеря Keystore-ключа, порядок между экземплярами модуля, autolink/R8, сохранность после
-restart и обновления поверх приложения. Locked-device/reboot, reinstall/backup/restore
-и callback после уничтожения LynxView остаются открыты. Это пробелы приёмки, не stable-
-гарантии. Доступ к устройству и разрушительные reinstall/reset согласуются с владельцем fixture.
+restart и обновления поверх приложения. Для соответствующего профиля
+проверяются переустановка, перезагрузка, доступ на заблокированном устройстве,
+backup/restore и доставка callback после уничтожения LynxView.
+Доступ к устройству и переустановка со сбросом данных согласуются с владельцем пробника.
 
 Publish/release workflow не добавляется. Снятие private:true и изменение minimum support
 требуют отдельного решения. При проверке обновлений host сохраняйте verified-профили;
@@ -86,7 +87,25 @@ Publish/release workflow не добавляется. Снятие private:true 
 
 Source `c350fce`, tarball `35c107ef060160b9559f5065734d790b9c46bdf0d292090c7b9014dc86877acd`: 65 package tests; direct Android instrumentation 7/7. Pixel 9 / Android 17 и iPhone 11 / iOS 18.4.1 Debug/Release прошли 10/10 JS/native сценариев, restart процесса и сохранность при Debug→Release, Android R8. Четыре сборки использовали архив `3f3aff3429d0aae225d2348e57f9d2743ea4f08a54ed2a4e16666977762fb7d2`; финальный архив меняет только CONTRIBUTING EN/RU, остальные 25 файлов идентичны. Профиль: Sparkling 2.1.0-rc.36 / Lynx 3.9.0 / ReactLynx 0.116.5. Evidence: probe `855fdde` / `8dffb04`, `docs/evidence/secure-store-2026-11-17/results.json`.
 
-Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным. Locked-device, teardown callback, reinstall/backup/restore, и minimum OS остаются хвостами.
+Release 10/10 и actual native source bindings также прошли на обоих устройствах с ReactLynx 0.125.0 / Rsbuild 2.1.10 и прежним native host (probe `616c66a`, evidence `51ae596`). Старый AGP UTP завершился до тестов; direct instrumentation прошла. Дополнительный Debug test APK на Release упал и не считается успешным.
+
+## Зафиксированная consumer-приёмка (2026-12-03)
+
+Архив `ed21e74acb6c14d694ccf4f04cd86fbb44672de68782f48bdcbee28cbceb690d`
+из коммита `a79ae15` прошёл 10/10 в Release до и после переустановки
+на Pixel 9 / Android 17 (R8) и iPhone 11 / iOS 18.4.1 (пробник `f18cbe8`).
+На обоих устройствах прежняя запись читалась после перезапуска процесса.
+После переустановки запись отсутствовала на Android и читалась на том же
+iPhone с прежним идентификатором приложения. На iPhone запись читалась
+после цикла блокировки и разблокирования, а также после перезагрузки и
+первого разблокирования.
+
+На Pixel 9 в Debug пробник `4b9e0d5` прошёл 8/8 инструментальных тестов.
+В тесте уничтожения view готовый результат нативного чтения задержался до
+возврата из `LynxView.destroy()`. Новый view получил контрольный ответ.
+В течение секунды после контрольного ответа JavaScript уничтоженного view
+не сообщил о доставке callback. Чтение на заблокированном iPhone,
+backup/restore, уничтожение view на iOS и минимальные ОС ещё предстоит проверить.
 
 Хеши выше относятся к историческим артефактам. Новым кандидатам нужна отдельная проверка исходников и архива. Публикация npm отключена; исходный репозиторий публичный под MIT.
 
