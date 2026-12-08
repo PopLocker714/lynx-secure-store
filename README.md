@@ -2,7 +2,7 @@
 
 # @lynx-lab/secure-store
 
-MIT-licensed, open-source asynchronous token storage for Lynx (not yet released on npm): iOS Keychain and Android
+MIT-licensed, open-source asynchronous token storage for Lynx: iOS Keychain and Android
 Keystore-backed AES-256-GCM. No React Native, Expo or third-party JS runtime dependency.
 
 ## Platform and feature support
@@ -19,8 +19,7 @@ The standard-v1 runtime passed consumer Debug/Release on physical Android and iO
 including Android R8. Release tests covered process restart and reinstall on both
 platforms. On iOS the record was still readable after reboot and the first unlock.
 Debug probes covered late response delivery after teardown on a Pixel and an iOS simulator.
-Reads while iOS is locked and backup/restore remain unverified. npm publication remains
-disabled with `private: true`.
+Reads while iOS is locked, backup/restore, and teardown on a physical iPhone remain unverified.
 Exact artifacts and limits are in [compatibility](./docs/compatibility.md).
 
 ## Requirements
@@ -32,10 +31,13 @@ no native work. Sparkling is the first host; other hosts need their own integrat
 Declared minimums are Android API 23 and iOS 12.0. The host can require newer versions.
 Testing at these minimums is pending. See [verified profiles](./docs/compatibility.md#verified-profile-and-os-minimums).
 
-## Local installation
+## Installation
 
-The [source repository](https://github.com/PopLocker714/lynx-secure-store) is public.
-There is no published npm release yet. Build and inspect a local tarball:
+```sh
+bun add @lynx-lab/secure-store@0.1.0
+```
+
+To test a source change, build and inspect a tarball from the [source repository](https://github.com/PopLocker714/lynx-secure-store):
 
 ```sh
 bun install --frozen-lockfile

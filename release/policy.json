@@ -1,0 +1,13 @@
+{
+    "schemaVersion": 1,
+    "repository": "PopLocker714/lynx-secure-store",
+    "requiredChecks": [
+        "android-release-r8",
+        "ios-release",
+        "debug-callback-teardown",
+        "native-source-bindings",
+        "runtime-equivalence",
+        "coverage-disclosure",
+        "independent-review"
+    ]
+}

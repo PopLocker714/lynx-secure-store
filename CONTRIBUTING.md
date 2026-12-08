@@ -4,7 +4,7 @@
 
 Package standard v1 is copied from Lynx Lab `b7afc39`. Keep the existing small API →
 validated callback bridge → Kotlin/ObjC layout and public exports. Native storage policy
-must not change as a side effect of formatting or type checks. The package remains private.
+must not change as a side effect of formatting or type checks.
 
 ## Local checks
 
@@ -22,7 +22,7 @@ bun pm licenses
 
 `check` runs lint with errors-on-warnings, separate runtime/test typechecks, Bun tests,
 JS/declaration build and a real Bun package inspection. `check:package` checks native
-source, all exports, autolink metadata, private:true, EN/RU docs/links, packaged API smoke
+source, all exports, autolink and package metadata, EN/RU docs/links, packaged API smoke
 and TypeScript README examples. Archives are hash-named; receipts use
 `artifacts/package-evidence.json`. Run it twice when changing packaging. Build uses
 noEmitOnError; runtime stays ES2022/types:[] and skipLibCheck remains false.
@@ -162,11 +162,12 @@ the device before running. Remaining scenarios are in [compatibility](./docs/com
 ## Documentation and publication
 
 Update English/Russian pairs together; linked documents ship in the tarball. Save
-public declaration comparisons and exact artifact hashes. No npm release, remote push,
-GitHub publication or private:false change is part of these checks. The podspec source
-URL is only a future release address; use local archives now.
+public declaration comparisons and exact artifact hashes. Use local archives to inspect
+unpublished changes.
 
 Run `bun run release:prepare` from a clean commit with the candidate version and
 changelog. It writes the inspected `package.tgz` and its commit and SHA-256 manifest
-under `artifacts/release-candidate/<sha256>/`. The manual GitHub **Prepare release**
-workflow runs the same command after CI succeeds on `main`.
+under `artifacts/release-candidate/<sha256>/`. In the manual GitHub **Release** workflow,
+`prepare` runs the same command after CI succeeds on `main`. `publish` verifies the
+prepare run, the exact archive SHA-256, and the checked-in QA receipt before using npm
+Trusted Publishing from the `npm-release` environment.

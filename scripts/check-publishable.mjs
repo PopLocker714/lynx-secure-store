@@ -53,7 +53,12 @@ try {
             for (const child of Object.values(value)) checkExports(child)
         }
     }
-    if (metadata.private !== true) throw new Error('This development package must remain private')
+    const sourceMetadata = JSON.parse(readFileSync('package.json', 'utf8'))
+    for (const key of ['name', 'version', 'private']) {
+        if (metadata[key] !== sourceMetadata[key]) {
+            throw new Error(`Packed ${key} differs from package.json`)
+        }
+    }
     checkExports(metadata.exports)
     for (const file of required) {
         if (!files.includes(file)) throw new Error(`Missing package file: ${file}`)

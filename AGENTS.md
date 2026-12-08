@@ -12,4 +12,5 @@ error codes, AES-GCM/Keystore/AAD/atomic writes and Keychain SecItemUpdate seman
 - Check disk and serialize native builds; never use an occupied device.
 - Test-only Bun type-resolution deviation and exact native exceptions: CONTRIBUTING.md.
 - Maintain EN/RU docs together; repeat packaging and compare public declarations.
-- Keep private:true. Do not publish or change host SDK versions as part of checks.
+- Keep publication in the explicitly authorized GitHub Actions OIDC release workflow.
+- Keep host SDK versions pinned during checks.

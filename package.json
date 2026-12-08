@@ -1,7 +1,6 @@
 {
     "name": "@lynx-lab/secure-store",
     "version": "0.1.0",
-    "private": true,
     "description": "Asynchronous token storage for Lynx using iOS Keychain and Android Keystore.",
     "license": "MIT",
     "repository": {
@@ -42,8 +41,10 @@
         "lint": "biome check --error-on-warnings .",
         "format": "biome format --write .",
         "prepack": "bun scripts/build-package.mjs",
+        "prepublishOnly": "bun -e 'throw new Error(\"Use the GitHub Actions OIDC release workflow\")'",
         "check:package": "bun scripts/check-publishable.mjs",
-        "release:prepare": "bun scripts/prepare-release.mjs",
+        "release:prepare": "bun scripts/release/prepare.mjs",
+        "release:verify": "bun scripts/release/verify.mjs",
         "check": "bun run lint && bun run typecheck && bun run test && bun run build && bun run check:package",
         "format:native": "bun scripts/native-tools.mjs format",
         "check:android": "bun scripts/check-android.mjs",
@@ -53,9 +54,11 @@
         "check:android:device": "bun scripts/check-android-device.mjs"
     },
     "devDependencies": {
+        "@actions/core": "3.0.1",
         "@biomejs/biome": "2.5.9",
         "@types/bun": "1.4.0",
         "@types/node": "26.6.6",
+        "libnpmpublish": "12.0.1",
         "typescript": "5.9.3",
         "undici-types": "8.9.0"
     }

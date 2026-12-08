@@ -2,7 +2,7 @@
 
 # Compatibility and acceptance
 
-The source is public under MIT. Candidate 0.1.0 is prepared with `private: true`. Support intent differs from tested
+The source is public under MIT. Support intent differs from tested
 profiles: Sparkling is the initial host, and there is no second verified profile yet.
 Changing a host/runtime requires a locked candidate fixture and regression checks on the
 previous profile. Do not infer runtime support from compileOnly SDK or TypeScript types.
@@ -76,8 +76,8 @@ in-place upgrade. Confirm reinstall, reboot, locked-device access, backup/restor
 and callback delivery after LynxView destruction in the relevant platform profiles.
 Device access and destructive reinstall/reset must be coordinated with the fixture owner.
 
-The release workflow currently prepares an archive and its manifest. Removing `private: true`
-or changing minimum support requires a separate decision. Preserve verified profiles while evaluating host upgrades;
+The release workflow prepares an archive and its manifest. Publication uses npm Trusted Publishing
+after the release policy checks pass. Preserve verified profiles while evaluating host upgrades;
 record candidate/blocked/unverified honestly rather than broadening version ranges.
 
 ## Recorded consumer acceptance (2026-11-17)
@@ -110,7 +110,7 @@ callback during the one-second observation window after the control response.
 Teardown on a physical iPhone, reads while iOS is locked, backup/restore, and the
 minimum OS versions remain unverified.
 
-The archive hashes above identify the historical artifacts. New candidates require their own source and artifact verification. npm publishing remains disabled; the source repository is public under MIT.
+The archive hashes above identify the historical artifacts. New candidates require their own source and artifact verification.
 
 The source-binding gate targets the pinned Sparkling 2.1.0-rc.36 / Lynx 3.9.0
 profile. For a new host, verify resolved versions in its separate candidate fixture.

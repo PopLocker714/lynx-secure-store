@@ -4,7 +4,7 @@
 
 Стандарт пакетов v1 скопирован из Lynx Lab `b7afc39`. Сохраняйте небольшой layout API →
 проверяемый callback bridge → Kotlin/ObjC и public exports. Форматирование и типы не
-должны побочно менять политику native-хранилища. Пакет остаётся private.
+должны побочно менять политику native-хранилища.
 
 ## Локальные проверки
 
@@ -22,7 +22,7 @@ bun pm licenses
 
 `check` запускает lint с errors-on-warnings, отдельные runtime/test typechecks,
 Bun-тесты, JS/declaration build и реальную проверку Bun-архива. `check:package` проверяет
-native source, все exports, autolink metadata, private:true, EN/RU docs/ссылки, packaged
+native source, все exports, метаданные пакета и autolink, EN/RU docs/ссылки, packaged
 API smoke и TypeScript-примеры README. Архивы именуются по hash; receipt —
 `artifacts/package-evidence.json`. При изменении упаковки запускайте проверку дважды.
 В build включён noEmitOnError; runtime остаётся ES2022/types:[], skipLibCheck выключен.
@@ -164,11 +164,12 @@ Instrumentation использует синтетические ключи и з
 ## Документация и публикация
 
 EN/RU-пары обновляются вместе, связанные документы входят в tarball. Сохраняйте сравнение
-public declarations и точные artifact hashes. Эти checks не публикуют npm, не push-ят
-remote/GitHub и не меняют private:false. Source URL podspec — только будущий адрес релиза;
-пока используйте локальные архивы.
+public declarations и точные хеши артефактов. Для проверки ещё не выпущенных изменений
+используйте локальные архивы.
 
 Запустите `bun run release:prepare` из чистого коммита с версией кандидата и
 записью в changelog. Команда сохраняет проверенный `package.tgz` и манифест с
-коммитом и SHA-256 в `artifacts/release-candidate/<sha256>/`. Ручной workflow
-GitHub **Prepare release** выполняет ту же команду после успешного CI на `main`.
+коммитом и SHA-256 в `artifacts/release-candidate/<sha256>/`. В ручном workflow **Release**
+этап `prepare` выполняет ту же команду после успешного CI на `main`. Этап `publish`
+сверяет запуск `prepare`, точный SHA-256 и запись о приёмке, затем публикует через
+npm Trusted Publishing из окружения `npm-release`.
