@@ -106,10 +106,11 @@ function evidenceFile(root, entry) {
         'Evidence must live under release/evidence'
     )
     const file = resolve(root, entry.path)
-    const rel = relative(realpathSync(root), realpathSync(file))
+    const evidenceDirectory = resolve(realpathSync(root), 'release/evidence')
+    const rel = relative(evidenceDirectory, realpathSync(file))
     requireValue(
         rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel),
-        'Evidence escapes checkout'
+        'Evidence escapes release/evidence'
     )
     requireValue(
         lstatSync(file).isFile() && lstatSync(file).size > 0,

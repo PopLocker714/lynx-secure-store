@@ -39,7 +39,13 @@ const policyBytes = execFileSync('git', ['show', `${sourceCommit}:release/policy
 const policy = JSON.parse(policyBytes.toString('utf8'))
 // A later QA commit may add receipts/evidence only. A changed package or workflow
 // requires a new prepare run, avoiding accidental release of stale package source.
-const changed = git('diff', '--name-only', sourceCommit, 'HEAD').split('\n').filter(Boolean)
+const changed = execFileSync(
+    'git',
+    ['diff', '--no-renames', '--name-only', '-z', sourceCommit, 'HEAD'],
+    { encoding: 'utf8' }
+)
+    .split('\0')
+    .filter(Boolean)
 requireValue(
     changed.every((file) => file === 'release/qa.json' || file.startsWith('release/evidence/')),
     'Only QA receipt/evidence may change after candidate preparation'

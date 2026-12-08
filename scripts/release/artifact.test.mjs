@@ -153,6 +153,12 @@ describe('immutable candidate and reviewed QA', () => {
         symlinkSync('/etc/hosts', join(root, 'release/evidence/link'))
         receipt.checks[0].evidence[0].path = 'release/evidence/link'
         expect(validateQA).toThrow('escapes')
+        const outside = join(root, 'release/outside-evidence.txt')
+        writeFileSync(outside, 'outside evidence')
+        receipt.checks[0].evidence = [
+            { path: 'release/evidence/../outside-evidence.txt', sha256: sha256(outside) },
+        ]
+        expect(validateQA).toThrow('escapes')
     })
 })
 
@@ -300,8 +306,7 @@ test('prepare → committed QA → verify entrypoints, without registry or GitHu
     })
     expect(child.exitCode).not.toBe(0)
     expect(child.stderr.toString()).toContain('inspection-only')
-    writeFileSync(join(fixture, 'CHANGELOG.md'), '# 1.2.3\nChanged package documentation\n')
-    gitFixture('add', 'CHANGELOG.md')
+    gitFixture('mv', 'CHANGELOG.md', 'release/evidence/renamed-changelog.md')
     commit()
     child = Bun.spawnSync(['bun', '--preload', preload, verify], { cwd: fixture, env: verifyEnv })
     expect(child.exitCode).not.toBe(0)
