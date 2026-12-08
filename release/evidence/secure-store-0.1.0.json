@@ -1,0 +1,93 @@
+{
+    "candidate": {
+        "schemaVersion": 1,
+        "name": "@lynx-lab/secure-store",
+        "version": "0.1.0",
+        "sourceCommit": "3ffcb6470007e76628d4744172d5dc64af1db84a",
+        "sha256": "fc17616f636bd63f9ee9684a0e48869eafe99a2a0103cdb416c88af071dc8d33",
+        "policySha256": "bd028bb1c5cd3007479873cc4b80019ef1ebe21edc8e42dade251df28a960574",
+        "prepareRunId": "48189605559",
+        "repository": "PopLocker714/lynx-secure-store"
+    },
+    "testedArchive": {
+        "sha256": "ed21e74acb6c14d694ccf4f04cd86fbb44672de68782f48bdcbee28cbceb690d",
+        "sourceCommit": "a79ae1520d7548ebfe2f3261a72ffdabadd30979",
+        "probe": "f18cbe8",
+        "host": "Sparkling 2.1.0-rc.36 / Lynx 3.9.0"
+    },
+    "archiveComparison": {
+        "localSha256": "fc17616f636bd63f9ee9684a0e48869eafe99a2a0103cdb416c88af071dc8d33",
+        "localBytesIdentical": true,
+        "fileCount": 29,
+        "changedFiles": [
+            "CONTRIBUTING.md",
+            "CONTRIBUTING.ru.md",
+            "README.md",
+            "README.ru.md",
+            "docs/compatibility.md",
+            "docs/compatibility.ru.md",
+            "docs/implementation.md",
+            "docs/implementation.ru.md",
+            "package.json"
+        ],
+        "addedFiles": [
+            "CHANGELOG.md",
+            "CHANGELOG.ru.md"
+        ]
+    },
+    "deviceQA": {
+        "androidRelease": {
+            "device": "Pixel 9 / Android 17",
+            "mode": "Release R8",
+            "initial": "10/10",
+            "reinstalled": "10/10",
+            "processRestart": "Previously stored record remained readable",
+            "afterReinstall": "Record absent before reseeding"
+        },
+        "iosRelease": {
+            "device": "iPhone 11 / iOS 18.4.1",
+            "mode": "Signed Release",
+            "initial": "10/10",
+            "reinstalled": "10/10",
+            "processRestart": "Previously stored record remained readable",
+            "afterReinstall": "Record remained readable with the same app identity"
+        },
+        "androidDebugTeardown": {
+            "device": "Pixel 9 / Android 17",
+            "mode": "Debug",
+            "probe": "4b9e0d5771d2fc7dab2332a4575e8bfaf2e3f011",
+            "result": "8/8. Android Secure Store produced a real read response, which the probe forwarded to the Lynx callback only after destroy() returned. The fresh view delivered its control response. No destroyed-view JS report arrived within one second after the control response."
+        },
+        "iosDebugTeardown": {
+            "device": "iPhone 18 Pro simulator / iOS 27.0",
+            "mode": "Debug",
+            "probe": "2d521805c3a79b860618309019aa2c239f1c286a",
+            "result": "3/3. The probe released the actual read response after clearForDestroy() and the module destroy signal. The fresh view received its control response. No destroyed-view JS report arrived within one second after the control response."
+        }
+    },
+    "nativeBindings": {
+        "profile": "sparkling-2.1.0-rc.36-lynx-3.9.0",
+        "verifiedArchiveSha256": "ed21e74acb6c14d694ccf4f04cd86fbb44672de68782f48bdcbee28cbceb690d",
+        "androidRuntime": {
+            "Debug": {
+                "org.lynxsdk.lynx:lynx": "3.9.0",
+                "com.tiktok.sparkling:sparkling": "2.1.0-rc.36"
+            },
+            "Release": {
+                "com.tiktok.sparkling:sparkling": "2.1.0-rc.36",
+                "org.lynxsdk.lynx:lynx": "3.9.0"
+            }
+        }
+    },
+    "coverageNotVerified": [
+        "Android API 23 runtime",
+        "iOS 12 runtime",
+        "Keychain read while locked and before the first unlock after reboot",
+        "Backup and restore",
+        "Deterministic native callback after LynxView teardown on physical iPhone"
+    ],
+    "independentReview": {
+        "scope": "Release workflow, prepare, archive verification and publication",
+        "status": "No unresolved blocking findings"
+    }
+}

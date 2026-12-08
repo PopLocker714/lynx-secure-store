@@ -1,0 +1,90 @@
+{
+    "schemaVersion": 1,
+    "name": "@lynx-lab/secure-store",
+    "version": "0.1.0",
+    "sourceCommit": "3ffcb6470007e76628d4744172d5dc64af1db84a",
+    "sha256": "fc17616f636bd63f9ee9684a0e48869eafe99a2a0103cdb416c88af071dc8d33",
+    "prepareRunId": "48189605559",
+    "acceptedAt": "2026-12-08T23:51:31Z",
+    "acceptedBy": "Codex (release checks performed under the maintainer\u2019s authorization to publish)",
+    "gaps": [],
+    "checks": [
+        {
+            "id": "android-release-r8",
+            "status": "pass",
+            "profile": "Physical Pixel 9 / Android 17, Release R8, 10/10 before and after reinstall",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "ios-release",
+            "status": "pass",
+            "profile": "Physical iPhone 11 / iOS 18.4.1, signed Release, 10/10 before and after reinstall",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "debug-callback-teardown",
+            "status": "pass",
+            "profile": "Pixel 9 Debug instrumentation 8/8; iOS 27 simulator Debug XCTest 3/3",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "native-source-bindings",
+            "status": "pass",
+            "profile": "Consumer compiler inputs verified for the tested archive; autolink and native files identical in 0.1.0",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "runtime-equivalence",
+            "status": "pass",
+            "profile": "Official artifact contents match local prepare; JS, declarations, native and autolink match the physical QA archive",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "coverage-disclosure",
+            "status": "pass",
+            "profile": "Packed English and Russian READMEs disclose unverified OS minimums and physical iPhone scenarios",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        },
+        {
+            "id": "independent-review",
+            "status": "pass",
+            "profile": "Independent read-only review of the prepare, archive verification and publication code",
+            "evidence": [
+                {
+                    "path": "release/evidence/secure-store-0.1.0.json",
+                    "sha256": "a0b215c0c396326a3a02a9e1a4f6eda101a68e518d8b4db4a015bc557e1a114c"
+                }
+            ]
+        }
+    ]
+}
